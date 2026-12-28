@@ -203,6 +203,10 @@
     #joyKnob { width:34px; height:34px; }
     #joyHint { display:none; }
     #ctxActions { left:104px; bottom:max(20px, calc(env(safe-area-inset-bottom) + 8px)); }
+    #top { left:8px; right:8px; gap:4px; }
+    .bar-actions { gap:4px; }
+    #btnMyView { padding:6px 9px; }
+    #modeBadge { max-width:calc(100vw - 20px); white-space:normal; text-align:center; }
     #card {
       left:10px; right:10px; width:auto;
       bottom:max(110px, calc(env(safe-area-inset-bottom) + 106px));
@@ -227,6 +231,7 @@
   <div class="bar-actions">
     <button class="btn" id="btnSound" type="button" aria-label="Activer ou couper le son">🔇<span class="lbl-full"> Son</span></button>
     <button class="btn" id="btnMissions" type="button" aria-label="Tableau de missions">📋<span class="lbl-full"> Missions</span><span class="badge-cnt" id="mBadge">0</span></button>
+    <button class="btn" id="btnMyView" type="button" aria-label="Ma vue à la première personne" aria-pressed="false" title="Ma vue (1re personne)">👁️<span class="lbl-full"> Ma vue</span></button>
     <button class="btn" id="btnRecenter" type="button" aria-label="Recentrer la vue">🎯<span class="lbl-full"> Recentrer</span></button>
     <button class="btn" id="btnDrawer" type="button" aria-label="Paramètres de la scène">⚙️<span class="lbl-full"> Scène</span></button>
     <button class="btn" id="btnList" type="button" aria-label="Liste de l'équipe">👥 14</button>
@@ -252,6 +257,7 @@
     <button class="btn sm on" data-cam="free" type="button">🧭 Libre</button>
     <button class="btn sm" data-cam="follow" type="button">💎 Suivre « Toi »</button>
     <button class="btn sm" data-cam="tour" type="button">🎬 Visite guidée</button>
+    <button class="btn sm" data-cam="player_pov" type="button">👁️ Ma vue (1re pers.)</button>
   </div>
 
   <div class="sec-title">Ambiance sonore (432 Hz + Cheminée)</div>
@@ -1509,11 +1515,69 @@ function boot(renderer) {
   plant(-2.5, 5.6, 0.95); plant(2.5, 5.6, 0.95); plant(2.5, -6.6, 0.9); plant(-4.2, -2.0, 0.85);
 
   // ---------- Kids Atelier (separated warm pine corner, arrière-gauche) ----------
-  const partMat = std("#d9a566", { roughness: 0.78 });
-  box(0.12, 1.0, 4.6, partMat, -4.4, 0.5, -4.7);
-  box(5.0, 1.0, 0.12, partMat, -6.9, 0.5, -2.4);
-  addObstacle(-4.4, -4.7, 0.2, 2.3);
-  addObstacle(-6.9, -2.4, 2.5, 0.2);
+  // Barrière à barreaux en bois clair façon parc pour enfants (poteaux + lisses + barreaux)
+  const fenceMat = std("#f1d3a0", { roughness: 0.62 });
+  const fencePostMat = std("#e6bf86", { roughness: 0.6 });
+  const fenceCapMat = std("#f8e2b8", { roughness: 0.55 });
+  const fenceGrp = new THREE.Group();
+  scene.add(fenceGrp);
+  function fencePost(x, z, h = 1.02) {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.13, h, 0.13), fencePostMat);
+    p.position.set(x, h / 2, z); p.castShadow = true; p.receiveShadow = true; fenceGrp.add(p);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), fenceCapMat);
+    cap.position.set(x, h + 0.04, z); cap.castShadow = true; fenceGrp.add(cap);
+  }
+  // axis "z": fence runs along z at fixed x ; axis "x": runs along x at fixed z
+  function fenceRun(axis, fixed, a0, a1) {
+    const len = a1 - a0, mid = (a0 + a1) / 2;
+    [0.24, 0.8].forEach((y) => {
+      const rail = axis === "z"
+        ? new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, len), fenceMat)
+        : new THREE.Mesh(new THREE.BoxGeometry(len, 0.07, 0.05), fenceMat);
+      if (axis === "z") rail.position.set(fixed, y, mid); else rail.position.set(mid, y, fixed);
+      rail.castShadow = true; fenceGrp.add(rail);
+    });
+    const n = Math.max(1, Math.round(len / 0.2));
+    for (let i = 1; i < n; i++) {
+      const a = a0 + (len * i) / n;
+      const slat = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.8, 0.06), fenceMat);
+      slat.position.set(axis === "z" ? fixed : a, 0.52, axis === "z" ? a : fixed);
+      if (axis === "x") slat.rotation.y = Math.PI / 2;
+      slat.castShadow = true; fenceGrp.add(slat);
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.07, 4), fenceCapMat);
+      tip.position.set(slat.position.x, 0.955, slat.position.z); tip.rotation.y = Math.PI / 4; fenceGrp.add(tip);
+    }
+  }
+  // Côté allée (x = -4.4) : portillon entre z = -4.75 et z = -3.55
+  const GATE_Z0 = -4.75, GATE_Z1 = -3.55;
+  fencePost(-4.4, -7.0);
+  fencePost(-4.4, GATE_Z0, 1.1);
+  fencePost(-4.4, GATE_Z1, 1.1);
+  fencePost(-4.4, -2.4);
+  fencePost(-9.35, -2.4);
+  fenceRun("z", -4.4, -7.0, GATE_Z0);
+  fenceRun("z", -4.4, GATE_Z1, -2.4);
+  fenceRun("x", -2.4, -9.35, -4.4);
+  // Portillon entrouvert vers l'intérieur de l'atelier
+  const gate = new THREE.Group();
+  gate.position.set(-4.4, 0, GATE_Z0 + 0.07);
+  gate.rotation.y = -1.05;
+  const gateLen = (GATE_Z1 - GATE_Z0) - 0.14;
+  [0.24, 0.78].forEach((y) => {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.065, gateLen), fencePostMat);
+    r.position.set(0, y, gateLen / 2); r.castShadow = true; gate.add(r);
+  });
+  for (let i = 0; i <= 4; i++) {
+    const sl = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.72, 0.055), fenceMat);
+    sl.position.set(0, 0.51, (gateLen * i) / 4); sl.castShadow = true; gate.add(sl);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.065, 4), fenceCapMat);
+    tip.position.set(0, 0.9, (gateLen * i) / 4); tip.rotation.y = Math.PI / 4; gate.add(tip);
+  }
+  fenceGrp.add(gate);
+  // Collisions : barrière pleine sauf au niveau du portillon (passage libre)
+  addObstacle(-4.4, (-7.0 + GATE_Z0) / 2, 0.16, (-7.0 - GATE_Z0) / -2 + 0.0);
+  addObstacle(-4.4, (GATE_Z1 + -2.4) / 2, 0.16, (-2.4 - GATE_Z1) / 2);
+  addObstacle(-6.9, -2.4, 2.5, 0.16);
 
   const kidsTable = new THREE.Group();
   const kt = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.07, 28), std("#f5d7a8", { roughness: 0.55 }));
@@ -1527,7 +1591,7 @@ function boot(renderer) {
     blk.position.set(b[0], b[2], b[1]); blk.rotation.y = b[3] * 0.4; blk.castShadow = true; scene.add(blk);
   });
   const arch = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.06, 10, 30, Math.PI), std("#f59e0b"));
-  arch.position.set(-4.4, 1.0, -3.1); arch.rotation.y = Math.PI / 2; scene.add(arch);
+  arch.position.set(-4.4, 1.12, (GATE_Z0 + GATE_Z1) / 2); arch.rotation.y = Math.PI / 2; scene.add(arch);
 
   // ---------- Lights & Chalet Wall Lanterns ----------
   const hemi = new THREE.HemisphereLight("#b8c4e0", "#6b3e1f", 0.45);
@@ -1960,6 +2024,7 @@ function boot(renderer) {
     player.body.rotation.y = -Math.PI / 2;
     player.legL.rotation.x = -Math.PI / 2.2;
     player.legR.rotation.x = -Math.PI / 2.2;
+    if (camMode === "player_pov") { fpYaw = -Math.PI / 2; fpPitch = -0.06; }
     player.armL.rotation.x = -0.3; player.armR.rotation.x = -0.3;
     updateSitBtn();
   }
@@ -1974,8 +2039,10 @@ function boot(renderer) {
   }
 
   // ---------- Camera Modes & Recenter ----------
-  let camMode = "free"; // "free" | "follow" | "tour" | "pov"
+  let camMode = "free"; // "free" | "follow" | "tour" | "pov" | "player_pov"
   let povBot = null;
+  let fpYaw = 0, fpPitch = 0;
+  const btnMyView = document.getElementById("btnMyView");
   let fly = null;
   let tourT = 0;
   let lastPx = player.x, lastPz = player.z;
@@ -1988,10 +2055,30 @@ function boot(renderer) {
   const modeBadge = document.getElementById("modeBadge");
   const btnExitPov = document.getElementById("btnExitPov");
   function setCamMode(mode, botForPov = null) {
+    const wasPlayerPov = camMode === "player_pov";
     camMode = mode;
     povBot = mode === "pov" ? botForPov : null;
-    controls.enabled = mode !== "pov";
+    controls.enabled = mode !== "pov" && mode !== "player_pov";
     lastPx = player.x; lastPz = player.z;
+    const inPov = mode === "player_pov";
+    player.root.visible = !inPov;
+    btnMyView.classList.toggle("on", inPov);
+    btnMyView.setAttribute("aria-pressed", inPov ? "true" : "false");
+    if (inPov) {
+      fly = null;
+      fpYaw = player.seated ? -Math.PI / 2 : player.rot;
+      fpPitch = player.seated ? -0.06 : 0;
+      lookDrag = null;
+      closeAllDrawers(null);
+    } else if (wasPlayerPov) {
+      camera.rotation.order = "XYZ";
+      lookDrag = null;
+      // Return to a comfortable 3rd-person view behind the avatar
+      const back = 6.2;
+      controls.target.set(player.x, 1.1, player.z);
+      camera.position.set(player.x - Math.sin(player.rot) * back, 4.6, player.z - Math.cos(player.rot) * back);
+      camera.lookAt(controls.target);
+    }
     document.querySelectorAll("#camRow button[data-cam]").forEach((b) => b.classList.toggle("on", b.dataset.cam === mode));
     if (mode === "tour") {
       modeBadge.textContent = "🎬 Visite guidée · touche l'écran pour reprendre";
@@ -2001,6 +2088,10 @@ function boot(renderer) {
       modeBadge.textContent = "💎 Suivi libre de ton avatar (rotation & zoom actifs)";
       modeBadge.classList.add("show");
       btnExitPov.classList.remove("show");
+    } else if (mode === "player_pov") {
+      modeBadge.textContent = "👁️ Ma vue · glisse pour regarder, joystick pour marcher";
+      modeBadge.classList.add("show");
+      btnExitPov.classList.add("show");
     } else if (mode === "pov" && povBot) {
       modeBadge.textContent = "👁️ Dans les yeux de " + povBot.m.name;
       modeBadge.classList.add("show");
@@ -2015,6 +2106,14 @@ function boot(renderer) {
     flyTo(fitForAspect(ZONES[0].pos, ZONES[0].target), ZONES[0].target);
     document.querySelectorAll("#zonesRow button").forEach((x) => x.classList.toggle("on", x.dataset.zone === "all"));
   }
+  function togglePlayerPov() {
+    if (camMode === "player_pov") {
+      setCamMode("follow");
+    } else {
+      setCamMode("player_pov");
+    }
+  }
+  btnMyView.addEventListener("click", togglePlayerPov);
   btnExitPov.addEventListener("click", recenterView);
   document.getElementById("btnRecenter").addEventListener("click", recenterView);
 
@@ -2177,6 +2276,7 @@ function boot(renderer) {
   document.querySelectorAll("#camRow button[data-cam]").forEach((b) => {
     b.addEventListener("click", () => {
       const m = b.dataset.cam;
+      if (m === "player_pov") { togglePlayerPov(); return; }
       setCamMode(m);
       if (m === "follow") {
         flyTo([player.x + 5.2, 5.2, player.z + 6.4], [player.x, 1.1, player.z]);
@@ -2272,6 +2372,7 @@ function boot(renderer) {
 
     card.classList.add("open");
 
+    if (camMode === "player_pov") return;
     const p = b.root.position;
     const dir = new THREE.Vector3().subVectors(camera.position, controls.target);
     dir.y = 0; if (dir.lengthSq() < 0.001) dir.set(0, 0, 1); dir.normalize();
@@ -2293,7 +2394,7 @@ function boot(renderer) {
       radarTex.needsUpdate = true;
       openObjectCard("📡", "Écran Sonar 85", RADAR_TITLES[radarMode], "Vue " + (radarMode + 1) + " / 3", "Touche encore l'écran mural pour basculer entre les 3 tableaux de bord animés.");
     } else if (id === "window") {
-      flyTo([-4.1, 2.15, -3.5], [-4.1, 2.1, -7.5]);
+      if (camMode !== "player_pov") flyTo([-4.1, 2.15, -3.5], [-4.1, 2.1, -7.5]);
       openObjectCard("✨", "Amas des Pléiades", "Baie vitrée en bois massif", "Constellation du Taureau · M45", "Sept sœurs bleutées qui veillent sur le chalet… un clin d'œil au coin écriture de Maïa.");
     } else if (id === "sofa") {
       sitOnSofa();
@@ -2350,13 +2451,31 @@ function boot(renderer) {
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let downInfo = null;
+  let lookDrag = null;
 
   renderer.domElement.addEventListener("pointerdown", (e) => {
     downInfo = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
     fly = null;
     if (camMode === "tour") setCamMode("free");
+    if (camMode === "player_pov" && !lookDrag) {
+      lookDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0 };
+      try { renderer.domElement.setPointerCapture(e.pointerId); } catch (err) {}
+    }
   });
   renderer.domElement.addEventListener("pointermove", (e) => {
+    if (camMode === "player_pov") {
+      if (lookDrag && e.pointerId === lookDrag.id) {
+        const dx = e.clientX - lookDrag.x, dy = e.clientY - lookDrag.y;
+        lookDrag.x = e.clientX; lookDrag.y = e.clientY;
+        lookDrag.moved = Math.max(lookDrag.moved, Math.hypot(e.clientX - lookDrag.sx, e.clientY - lookDrag.sy));
+        if (lookDrag.moved >= 8) {
+          const sens = e.pointerType === "touch" ? 0.0052 : 0.0044;
+          fpYaw -= dx * sens;
+          fpPitch = Math.max(-0.55, Math.min(0.55, fpPitch - dy * sens));
+        }
+      }
+      return;
+    }
     if (e.pointerType !== "mouse") return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -2378,12 +2497,20 @@ function boot(renderer) {
       hoverRing.material.opacity = 0;
     }
   });
+  renderer.domElement.addEventListener("pointercancel", (e) => {
+    if (lookDrag && lookDrag.id === e.pointerId) lookDrag = null;
+    if (downInfo && downInfo.id === e.pointerId) downInfo = null;
+  });
   renderer.domElement.addEventListener("pointerup", (e) => {
     if (!downInfo || downInfo.id !== e.pointerId) return;
     const dist = Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y);
     const dur = performance.now() - downInfo.t;
     downInfo = null;
-    if (dist > 14 || dur > 420) return;
+    if (camMode === "player_pov") {
+      const dragged = lookDrag && lookDrag.id === e.pointerId ? lookDrag.moved >= 8 : dist >= 8;
+      if (lookDrag && lookDrag.id === e.pointerId) lookDrag = null;
+      if (dragged || dist >= 8) return;
+    } else if (dist > 14 || dur > 420) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -2554,10 +2681,14 @@ function boot(renderer) {
     if (mag > 0.10) {
       if (player.seated) standUp();
       if (mag > 1) { ix /= mag; iy /= mag; }
-      camera.getWorldDirection(_camFwd);
-      _camFwd.y = 0;
-      if (_camFwd.lengthSq() < 0.0001) _camFwd.set(0, 0, -1);
-      _camFwd.normalize();
+      if (camMode === "player_pov") {
+        _camFwd.set(Math.sin(fpYaw), 0, Math.cos(fpYaw));
+      } else {
+        camera.getWorldDirection(_camFwd);
+        _camFwd.y = 0;
+        if (_camFwd.lengthSq() < 0.0001) _camFwd.set(0, 0, -1);
+        _camFwd.normalize();
+      }
       _camRight.crossVectors(_camFwd, _up).normalize();
       _move.set(0, 0, 0).addScaledVector(_camRight, ix).addScaledVector(_camFwd, -iy);
       const step = 3.5 * dt * Math.min(1, mag);
@@ -2565,7 +2696,7 @@ function boot(renderer) {
       const nz = player.z + _move.z * step;
       if (!collides(nx, player.z)) player.x = nx;
       if (!collides(player.x, nz)) player.z = nz;
-      const targetRot = Math.atan2(_move.x, _move.z);
+      const targetRot = camMode === "player_pov" ? fpYaw : Math.atan2(_move.x, _move.z);
       let d = targetRot - player.rot;
       d = Math.atan2(Math.sin(d), Math.cos(d));
       player.rot += d * Math.min(1, dt * 10);
@@ -2573,6 +2704,10 @@ function boot(renderer) {
       player.speed = Math.min(1, mag);
     } else {
       player.speed *= Math.max(0, 1 - dt * 10);
+    }
+    if (camMode === "player_pov") {
+      player.rot = fpYaw;
+      player.body.rotation.y = fpYaw;
     }
     if (!player.seated) {
       player.root.position.set(player.x, Math.abs(Math.sin(player.walkCycle)) * 0.05 * player.speed, player.z);
@@ -2667,7 +2802,13 @@ function boot(renderer) {
     const dpz = player.z - lastPz;
     lastPx = player.x; lastPz = player.z;
 
-    if (camMode === "pov" && povBot) {
+    if (camMode === "player_pov") {
+      const bob = (!player.seated && player.speed > 0.02) ? Math.sin(player.walkCycle * 2) * 0.022 * player.speed : 0;
+      const eyeY = (player.seated ? 1.18 : 1.62) + bob;
+      camera.position.set(player.x + Math.sin(fpYaw) * 0.06, eyeY, player.z + Math.cos(fpYaw) * 0.06);
+      camera.rotation.order = "YXZ";
+      camera.rotation.set(fpPitch, fpYaw + Math.PI, 0);
+    } else if (camMode === "pov" && povBot) {
       const p = povBot.root.position;
       const yaw = povBot.body.rotation.y + Math.sin(t * 0.35) * 0.28;
       camera.position.set(p.x + Math.sin(yaw) * 0.26, 1.66, p.z + Math.cos(yaw) * 0.26);
@@ -2723,6 +2864,16 @@ function boot(renderer) {
         setLightMode,
         setRain,
         setCamMode,
+        togglePlayerPov,
+        getPovState: () => ({
+          camMode,
+          playerVisible: player.root.visible,
+          controlsEnabled: controls.enabled,
+          yaw: fpYaw, pitch: fpPitch,
+          x: player.x, z: player.z, rot: player.rot,
+          seated: player.seated,
+          camX: camera.position.x, camY: camera.position.y, camZ: camera.position.z
+        }),
         recenterView,
         selectBot,
         handleInteractive,
