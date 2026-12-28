@@ -3,200 +3,240 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
-<title>Open Space 3D · L'Équipe (v2)</title>
+<meta name="theme-color" content="#16100b">
+<title>Open Space 3D · Chalet de l'Équipe (v3)</title>
 <style>
   :root {
-    --bg:#0b1020; --panel:rgba(12,18,34,.84); --panel-strong:rgba(10,15,30,.94);
-    --line:rgba(255,255,255,.15); --txt:#f4f6fb; --muted:#9fb0cc;
+    --bg:#140e0a; --panel:rgba(24,16,11,.86); --panel-strong:rgba(20,13,9,.95);
+    --line:rgba(255,228,196,.18); --txt:#faf5ee; --muted:#c7b299;
     --cyan:#22d3ee; --emerald:#34d399; --amber:#f59e0b; --rose:#fb7185;
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
-  #stage { position:fixed; inset:0; }
+  #stage { position:fixed; inset:0; touch-action:none; }
   #stage canvas { display:block; width:100%; height:100%; touch-action:none; outline:none; }
   .ui { position:fixed; z-index:6; }
 
   /* Top compact bar */
   #top {
     top:max(10px, env(safe-area-inset-top)); left:10px; right:10px;
-    display:flex; gap:8px; align-items:center; justify-content:space-between; pointer-events:none;
+    display:flex; gap:6px; align-items:center; justify-content:space-between; pointer-events:none;
   }
   #top > * { pointer-events:auto; }
   .brand {
     display:flex; align-items:center; gap:8px;
     background:var(--panel); border:1px solid var(--line); border-radius:999px;
-    padding:7px 13px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    padding:7px 12px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    min-width:0;
   }
   .brand .gem {
-    width:10px; height:10px; background:linear-gradient(135deg,#34d399,#22d3ee);
-    transform:rotate(45deg); border-radius:2px; flex:none; box-shadow:0 0 8px rgba(52,211,153,.7);
+    width:10px; height:10px; background:linear-gradient(135deg,#f59e0b,#ef4444);
+    transform:rotate(45deg); border-radius:2px; flex:none; box-shadow:0 0 8px rgba(245,158,11,.75);
   }
-  .brand h1 { margin:0; font-size:13.5px; font-weight:700; letter-spacing:.2px; white-space:nowrap; }
+  .brand h1 { margin:0; font-size:13px; font-weight:700; letter-spacing:.2px; white-space:nowrap; }
   .brand span { font-size:11px; color:var(--muted); white-space:nowrap; }
-  .bar-actions { display:flex; gap:6px; align-items:center; }
+  .bar-actions { display:flex; gap:5px; align-items:center; flex-wrap:nowrap; }
   .btn {
     appearance:none; border:1px solid var(--line); background:var(--panel); color:var(--txt);
-    border-radius:999px; padding:7px 12px; font-size:12.5px; font-weight:600; cursor:pointer;
+    border-radius:999px; padding:7px 11px; font-size:12px; font-weight:600; cursor:pointer;
     backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); white-space:nowrap;
-    display:inline-flex; align-items:center; gap:5px; transition:transform .12s, background .15s, border-color .15s;
+    display:inline-flex; align-items:center; gap:4px; transition:transform .12s, background .15s, border-color .15s;
   }
   .btn:active { transform:scale(.95); }
-  .btn.on { background:var(--cyan); color:#05202b; border-color:var(--cyan); }
+  .btn.on { background:var(--amber); color:#1f1205; border-color:var(--amber); }
   .btn.emerald { background:var(--emerald); color:#042419; border-color:var(--emerald); }
+  .btn.cyan { background:var(--cyan); color:#05202b; border-color:var(--cyan); }
   .btn.sm { padding:5px 10px; font-size:11.5px; }
+  .badge-cnt {
+    display:none; background:#ef4444; color:#fff; font-size:10px; font-weight:700;
+    padding:1px 5px; border-radius:999px; line-height:1.2;
+  }
+  .badge-cnt.show { display:inline-block; }
 
-  /* Collapsible control drawer (Zones, Météo, Caméra, Audio) */
-  #drawer {
+  /* Collapsible drawers (Scène, Liste, Missions) */
+  .drawer-panel {
     top:calc(max(10px, env(safe-area-inset-top)) + 48px); right:10px;
-    width:min(310px, calc(100vw - 20px)); max-height:calc(100vh - 130px); overflow-y:auto;
+    width:min(325px, calc(100vw - 20px)); max-height:calc(100vh - 130px); overflow-y:auto;
     background:var(--panel-strong); border:1px solid var(--line); border-radius:16px;
     padding:12px; display:none; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-    box-shadow:0 16px 44px rgba(0,0,0,.45);
+    box-shadow:0 16px 44px rgba(0,0,0,.55);
   }
-  #drawer.open { display:block; }
+  .drawer-panel.open { display:block; }
   .sec-title { font-size:10.5px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin:10px 0 6px; font-weight:700; }
   .sec-title:first-child { margin-top:0; }
   .pill-row { display:flex; flex-wrap:wrap; gap:6px; }
   .vol-row { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12px; color:var(--muted); }
-  .vol-row input[type="range"] { flex:1; accent-color:var(--cyan); }
+  .vol-row input[type="range"] { flex:1; accent-color:var(--amber); }
 
-  /* Team list drawer */
-  #list {
-    top:calc(max(10px, env(safe-area-inset-top)) + 48px); right:10px;
-    width:min(275px, calc(100vw - 20px)); max-height:62vh; overflow-y:auto;
-    background:var(--panel-strong); border:1px solid var(--line); border-radius:16px;
-    padding:8px; display:none; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-    box-shadow:0 16px 44px rgba(0,0,0,.45);
-  }
-  #list.open { display:block; }
+  /* Team list */
   #list button {
-    display:flex; width:100%; align-items:center; gap:9px; background:transparent; border:0;
-    color:var(--txt); text-align:left; padding:6px 7px; border-radius:10px; font-size:13px; cursor:pointer;
+    width:100%; text-align:left; background:transparent; border:0; color:var(--txt);
+    padding:7px 8px; border-radius:10px; cursor:pointer; display:flex; align-items:center; gap:9px;
+    font-size:13px; font-weight:600;
   }
-  #list button:hover, #list button:active { background:rgba(255,255,255,.09); }
-  #list img { width:34px; height:34px; border-radius:50%; object-fit:cover; flex:none; border:2px solid var(--cyan); }
-  #list small { display:block; color:var(--muted); font-size:11px; }
+  #list button:hover, #list button:active { background:rgba(255,228,196,.09); }
+  #list img { width:30px; height:30px; border-radius:50%; object-fit:cover; border:2px solid var(--amber); flex:none; }
+  #list small { color:var(--muted); font-weight:400; font-size:11px; display:block; }
 
-  /* Touch Joystick (bottom-left) */
-  #joyWrap {
-    left:14px; bottom:max(16px, env(safe-area-inset-bottom));
-    width:112px; height:112px; border-radius:50%;
-    background:rgba(12,18,34,.62); border:1.5px solid rgba(255,255,255,.22);
+  /* Missions panel */
+  .m-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+  .m-head h3 { margin:0; font-size:14px; font-weight:700; display:flex; align-items:center; gap:6px; }
+  .m-close { background:transparent; border:0; color:var(--muted); font-size:20px; cursor:pointer; line-height:1; padding:0 4px; }
+  .m-form { display:flex; flex-direction:column; gap:7px; margin-bottom:10px; }
+  .m-form select, .m-form textarea {
+    width:100%; background:rgba(255,245,235,.07); border:1px solid var(--line); color:var(--txt);
+    border-radius:10px; padding:8px 10px; font-size:12.5px; font-family:inherit; outline:none;
+  }
+  .m-form select option { background:#1a120c; color:#faf5ee; }
+  .m-form textarea { resize:vertical; min-height:54px; max-height:110px; }
+  .m-list { display:flex; flex-direction:column; gap:7px; }
+  .m-empty { font-size:12px; color:var(--muted); text-align:center; padding:12px 6px; font-style:italic; }
+  .m-item {
+    background:rgba(255,245,235,.05); border:1px solid rgba(255,228,196,.12);
+    border-radius:11px; padding:8px 9px; display:flex; flex-direction:column; gap:6px;
+  }
+  .m-item.done { opacity:.55; }
+  .m-item-top { display:flex; align-items:flex-start; gap:7px; }
+  .m-item-top input[type="checkbox"] { margin-top:3px; accent-color:var(--emerald); width:15px; height:15px; cursor:pointer; flex:none; }
+  .m-item-body { flex:1; min-width:0; }
+  .m-who { font-size:11px; font-weight:700; color:var(--amber); margin-bottom:2px; }
+  .m-txt { font-size:12.5px; line-height:1.35; word-break:break-word; }
+  .m-item.done .m-txt { text-decoration:line-through; }
+  .m-item-act { display:flex; gap:6px; align-items:center; justify-content:flex-end; }
+  .m-del { background:transparent; border:1px solid rgba(255,255,255,.12); color:var(--muted); border-radius:999px; padding:3px 8px; font-size:11px; cursor:pointer; }
+
+  /* Mode badge */
+  #modeBadge {
+    top:calc(max(10px, env(safe-area-inset-top)) + 48px); left:50%; transform:translateX(-50%);
+    background:rgba(245,158,11,.18); border:1px solid rgba(245,158,11,.45); color:#fef3c7;
+    border-radius:999px; padding:5px 12px; font-size:11.5px; font-weight:600;
     backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    display:none; align-items:center; gap:8px; pointer-events:none; white-space:nowrap;
+  }
+  #modeBadge.show { display:flex; }
+
+  /* Toast (greetings + audio + clipboard) */
+  #toast {
+    top:calc(max(10px, env(safe-area-inset-top)) + 52px); left:50%; transform:translateX(-50%) translateY(-8px);
+    background:var(--panel-strong); border:1px solid rgba(245,158,11,.4);
+    border-radius:16px; padding:8px 13px; display:flex; align-items:center; gap:9px;
+    max-width:min(360px, calc(100vw - 24px)); opacity:0; pointer-events:none;
+    transition:opacity .25s, transform .25s; box-shadow:0 10px 28px rgba(0,0,0,.48);
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast img { width:30px; height:30px; border-radius:50%; object-fit:cover; border:2px solid var(--amber); flex:none; display:none; }
+  #toast img.show { display:block; }
+  #toast .t-txt { font-size:12px; line-height:1.35; }
+  #toast .t-txt strong { color:var(--amber); }
+
+  /* Virtual touch joystick (bottom-left) */
+  #joyWrap {
+    left:14px; bottom:max(14px, env(safe-area-inset-bottom));
+    width:98px; height:98px; border-radius:50%;
+    background:rgba(24,16,11,.6); border:1.5px solid rgba(255,228,196,.24);
+    backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
     touch-action:none; user-select:none; -webkit-user-select:none;
     display:flex; align-items:center; justify-content:center;
   }
   #joyKnob {
-    width:44px; height:44px; border-radius:50%;
-    background:radial-gradient(circle at 35% 35%, #67e8f9, #0891b2);
-    border:2px solid rgba(255,255,255,.75);
-    box-shadow:0 4px 14px rgba(0,0,0,.4);
-    pointer-events:none; transform:translate(0px,0px);
+    width:40px; height:40px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, #fcd34d, #d97706);
+    box-shadow:0 4px 14px rgba(245,158,11,.45);
+    pointer-events:none; will-change:transform;
   }
   #joyHint {
-    position:absolute; bottom:-18px; left:50%; transform:translateX(-50%);
+    position:absolute; bottom:-17px; left:50%; transform:translateX(-50%);
     font-size:10px; color:var(--muted); white-space:nowrap; pointer-events:none;
   }
 
-  /* Contextual action pill (bottom-right) */
+  /* Contextual action buttons (Sit / Exit POV) */
   #ctxActions {
-    right:14px; bottom:max(22px, env(safe-area-inset-bottom));
-    display:flex; flex-direction:column; gap:7px; align-items:flex-end;
+    left:122px; bottom:max(24px, calc(env(safe-area-inset-bottom) + 10px));
+    display:flex; gap:6px; align-items:center; pointer-events:none;
   }
+  #ctxActions > * { pointer-events:auto; }
   .ctx-btn { display:none; }
   .ctx-btn.show { display:inline-flex; }
 
-  /* Proximity welcome toast (top-center) */
-  #toast {
-    top:calc(max(10px, env(safe-area-inset-top)) + 52px); left:50%; transform:translateX(-50%);
-    display:none; align-items:center; gap:9px; max-width:min(350px, calc(100vw - 24px));
-    background:var(--panel-strong); border:1px solid rgba(52,211,153,.45); border-radius:999px;
-    padding:6px 14px 6px 7px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-    box-shadow:0 10px 28px rgba(0,0,0,.38); pointer-events:none;
-  }
-  #toast.show { display:flex; }
-  #toast img { width:30px; height:30px; border-radius:50%; object-fit:cover; border:2px solid var(--emerald); flex:none; }
-  #toast .t-txt { font-size:12px; line-height:1.25; }
-  #toast strong { color:var(--emerald); }
-
-  /* Dialogue / object card */
+  /* Character / Object info card (bottom-right) */
   #card {
-    left:50%; transform:translateX(-50%); bottom:max(18px, env(safe-area-inset-bottom));
-    width:min(410px, calc(100vw - 270px)); min-width:240px;
+    right:12px; bottom:max(14px, env(safe-area-inset-bottom));
+    width:min(345px, calc(100vw - 24px));
     background:var(--panel-strong); border:1px solid var(--line); border-radius:18px;
-    padding:12px 14px; display:none; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-    box-shadow:0 14px 44px rgba(0,0,0,.48);
+    padding:14px 15px; display:none; backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    box-shadow:0 16px 46px rgba(0,0,0,.55);
   }
   #card.open { display:block; }
-  #card .head { display:flex; align-items:center; gap:11px; padding-right:22px; }
-  #card .av { width:50px; height:50px; border-radius:50%; object-fit:cover; flex:none; border:2.5px solid var(--cyan); display:none; }
+  #card .head { display:flex; align-items:center; gap:11px; padding-right:24px; }
+  #card .av { width:50px; height:50px; border-radius:50%; object-fit:cover; border:2.5px solid var(--amber); flex:none; display:none; }
   #card .av.show { display:block; }
   #card .icon-badge {
-    width:44px; height:44px; border-radius:12px; display:none; align-items:center; justify-content:center;
-    font-size:22px; background:rgba(34,211,238,.15); border:1px solid rgba(34,211,238,.35); flex:none;
+    width:46px; height:46px; border-radius:14px; background:rgba(245,158,11,.15);
+    border:1px solid rgba(245,158,11,.4); display:none; align-items:center; justify-content:center;
+    font-size:24px; flex:none;
   }
   #card .icon-badge.show { display:flex; }
   #card h2 { margin:0; font-size:16.5px; }
-  #card .role { font-size:12px; color:var(--cyan); font-weight:600; margin-top:1px; }
-  #card .meta { margin-top:7px; font-size:11.5px; color:var(--muted); }
-  #card .quote { margin:7px 0 0; font-size:13px; line-height:1.4; font-style:italic; color:#eef2ff; }
-  #card .card-foot { margin-top:9px; display:flex; gap:6px; flex-wrap:wrap; }
-  #card .close { position:absolute; top:7px; right:9px; background:transparent; border:0; color:var(--muted); font-size:21px; cursor:pointer; line-height:1; }
+  #card .role { font-size:12px; color:var(--amber); font-weight:600; margin-top:2px; }
+  #card .meta { font-size:11.5px; color:var(--muted); margin-top:8px; }
+  #card .quote { margin:7px 0 0; font-size:13px; line-height:1.42; font-style:italic; color:#f3ece4; }
+  #card .card-foot { display:flex; gap:7px; margin-top:10px; flex-wrap:wrap; }
+  #card .close { position:absolute; top:8px; right:10px; background:transparent; border:0; color:var(--muted); font-size:22px; cursor:pointer; line-height:1; }
 
-  /* Mode status badge */
-  #modeBadge {
-    top:calc(max(10px, env(safe-area-inset-top)) + 50px); left:10px;
-    display:none; align-items:center; gap:6px;
-    background:rgba(10,15,30,.85); border:1px solid rgba(34,211,238,.45); border-radius:999px;
-    padding:5px 11px; font-size:11.5px; color:var(--cyan); font-weight:600;
+  #loader {
+    position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    background:var(--bg); color:var(--muted); font-size:14px; transition:opacity .45s;
   }
-  #modeBadge.show { display:inline-flex; }
+  #fallback {
+    position:fixed; inset:0; z-index:30; display:none; align-items:center; justify-content:center;
+    padding:24px; text-align:center; background:var(--bg);
+  }
+  #fallback .box { max-width:420px; background:var(--panel-strong); border:1px solid var(--line); border-radius:16px; padding:20px; }
 
-  #loader { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; background:#0b1020; color:var(--muted); font-size:14px; transition:opacity .45s; }
-  #fallback { display:none; position:fixed; inset:0; z-index:25; align-items:center; justify-content:center; padding:24px; text-align:center; background:radial-gradient(circle at 50% 30%, #1b2a4a, #0b1020 70%); }
-  #fallback .box { max-width:420px; }
-
-  @media (max-width: 640px) {
-    .brand span { display:none; }
+  @media (max-width: 600px) {
     .brand { padding:6px 10px; }
+    .brand span { display:none; }
     .brand h1 { font-size:12.5px; }
-    .btn { padding:6px 10px; font-size:12px; }
-    #joyWrap { width:100px; height:100px; left:12px; bottom:max(14px, env(safe-area-inset-bottom)); }
-    #joyKnob { width:40px; height:40px; }
+    .btn { padding:6px 8px; font-size:11.5px; }
+    .btn .lbl-full { display:none; }
+    #joyWrap { width:86px; height:86px; left:10px; bottom:max(12px, env(safe-area-inset-bottom)); }
+    #joyKnob { width:34px; height:34px; }
     #joyHint { display:none; }
+    #ctxActions { left:104px; bottom:max(20px, calc(env(safe-area-inset-bottom) + 8px)); }
     #card {
-      left:10px; right:10px; transform:none; width:auto; min-width:0;
-      bottom:max(126px, calc(env(safe-area-inset-bottom) + 122px));
+      left:10px; right:10px; width:auto;
+      bottom:max(110px, calc(env(safe-area-inset-bottom) + 106px));
     }
   }
 </style>
 <script type="importmap">
 {
   "imports": {
-    "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
 </head>
 <body>
 <div id="stage"></div>
-<div id="loader">Chargement de l'open space 3D v2…</div>
+<div id="loader">Chargement du chalet 3D v3…</div>
 
 <div class="ui" id="top">
-  <div class="brand"><span class="gem"></span><h1>Open Space 3D</h1><span>14 coéquipiers · v2</span></div>
+  <div class="brand"><span class="gem"></span><h1>Chalet 3D</h1><span>14 coéquipiers · v3</span></div>
   <div class="bar-actions">
-    <button class="btn" id="btnSound" type="button" aria-label="Activer ou couper le son">🔇 Son</button>
-    <button class="btn" id="btnDrawer" type="button">⚙️ Scène</button>
-    <button class="btn" id="btnList" type="button">👥 14</button>
+    <button class="btn" id="btnSound" type="button" aria-label="Activer ou couper le son">🔇<span class="lbl-full"> Son</span></button>
+    <button class="btn" id="btnMissions" type="button" aria-label="Tableau de missions">📋<span class="lbl-full"> Missions</span><span class="badge-cnt" id="mBadge">0</span></button>
+    <button class="btn" id="btnRecenter" type="button" aria-label="Recentrer la vue">🎯<span class="lbl-full"> Recentrer</span></button>
+    <button class="btn" id="btnDrawer" type="button" aria-label="Paramètres de la scène">⚙️<span class="lbl-full"> Scène</span></button>
+    <button class="btn" id="btnList" type="button" aria-label="Liste de l'équipe">👥 14</button>
   </div>
 </div>
 
 <div class="ui" id="modeBadge"></div>
 
-<div class="ui" id="drawer">
-  <div class="sec-title">Zones</div>
+<div class="ui drawer-panel" id="drawer">
+  <div class="sec-title">Zones du chalet</div>
   <div class="pill-row" id="zonesRow"></div>
 
   <div class="sec-title">Météo & Lumière</div>
@@ -214,14 +254,27 @@
     <button class="btn sm" data-cam="tour" type="button">🎬 Visite guidée</button>
   </div>
 
-  <div class="sec-title">Ambiance sonore (432 Hz)</div>
+  <div class="sec-title">Ambiance sonore (432 Hz + Cheminée)</div>
   <div class="vol-row">
     <button class="btn sm" id="btnSoundDrawer" type="button">🔇 Coupé</button>
-    <input id="volSlider" type="range" min="0" max="100" value="45" aria-label="Volume sonore">
+    <input id="volSlider" type="range" min="0" max="100" value="70" aria-label="Volume sonore">
   </div>
 </div>
 
-<div class="ui" id="list"></div>
+<div class="ui drawer-panel" id="list"></div>
+
+<div class="ui drawer-panel" id="missionsPanel">
+  <div class="m-head">
+    <h3>📋 Tableau de missions</h3>
+    <button class="m-close" id="mClose" type="button" aria-label="Fermer">×</button>
+  </div>
+  <div class="m-form">
+    <select id="mTarget" aria-label="Destinataire de la mission"></select>
+    <textarea id="mInput" placeholder="Ex. Préparer l'audit flash d'un artisan ou une idée pour le prochain projet…"></textarea>
+    <button class="btn on sm" id="mAddBtn" type="button" style="justify-content:center;">➕ Épingler sur le tableau</button>
+  </div>
+  <div class="m-list" id="mList"></div>
+</div>
 
 <div class="ui" id="toast">
   <img id="toastImg" alt="">
@@ -261,19 +314,19 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { AVATARS } from "./avatars/avatars.js";
 
 const TEAM = [
-  { id:"celeste", name:"Céleste", role:"Assistante de direction", zone:"pilotage", zoneLabel:"Pilotage & Sécurité", x:0.2, z:-0.4, outfit:"#5B8AC6", accent:"#93C5FD", hair:"#D4B07A", skin:"#EAB892", style:"wavy", glasses:"gold", behavior:"stroll", activity:"Pilote les dossiers et l'agenda", quote:"Tout est carré, zéro doublon ! On attaque quoi maintenant ?", chatter:["Planning synchronisé ✨","Un café et on repart !"] },
-  { id:"lucifer", name:"Lucifer", role:"Sécurité · Ange gardien", zone:"pilotage", zoneLabel:"Pilotage & Sécurité", x:-3.4, z:-3.1, outfit:"#14151A", accent:"#F59E0B", hair:"#1A1614", skin:"#C89878", style:"longmale", male:true, beard:true, wings:true, behavior:"patrol", activity:"Fait sa ronde de sécurité sur le plateau", quote:"Périmètre verrouillé. Rien ne passe sans ton feu vert.", chatter:["Ronde RAS 🛡️","Périmètre sécurisé."] },
+  { id:"celeste", name:"Céleste", role:"Assistante de direction", zone:"pilotage", zoneLabel:"Pilotage & Sécurité", x:0.2, z:-0.4, outfit:"#5B8AC6", accent:"#93C5FD", hair:"#D4B07A", skin:"#EAB892", style:"wavy", glasses:"gold", behavior:"stroll", activity:"Pilote les dossiers et l'agenda", quote:"Tout est carré, zéro doublon ! On attaque quoi maintenant ?", chatter:["Planning synchronisé ✨","Un café au coin du feu !"] },
+  { id:"lucifer", name:"Lucifer", role:"Sécurité · Ange gardien", zone:"pilotage", zoneLabel:"Pilotage & Sécurité", x:-3.4, z:-3.1, outfit:"#14151A", accent:"#F59E0B", hair:"#1A1614", skin:"#C89878", style:"longmale", male:true, beard:true, wings:true, behavior:"patrol", activity:"Fait sa ronde de sécurité dans le chalet", quote:"Périmètre verrouillé. Rien ne passe sans ton feu vert.", chatter:["Ronde RAS 🛡️","Chalet sécurisé."] },
   { id:"ava", name:"Ava", role:"Droit & Législation", zone:"pilotage", zoneLabel:"Pilotage & Sécurité", x:-1.5, z:-3.2, outfit:"#2B2629", accent:"#E2A8B4", hair:"#4A3222", skin:"#EBC3A6", style:"long", sunglassesTop:true, behavior:"stroll", activity:"Relit contrats et mentions légales", quote:"Contrats, mentions légales : tout est blindé au millimètre.", chatter:["Mentions OK ⚖️","Clause vérifiée !"] },
   { id:"jade", name:"Jade", role:"Tech & Design", zone:"sonar85", zoneLabel:"Pôle Sonar 85", x:3.6, z:-3.55, outfit:"#0F3D4C", accent:"#22D3EE", hair:"#121216", skin:"#F2D4C0", style:"long", behavior:"coding", activity:"Code activement sur son double écran", quote:"Zéro bug en prod, et un site ultra-fluide sur mobile !", chatter:["Build vert ✅","SEO local au top !"] },
   { id:"joy", name:"Joy", role:"Produit, Marketing & Vente", zone:"sonar85", zoneLabel:"Pôle Sonar 85", x:5.7, z:-1.4, outfit:"#3B6699", accent:"#FDBA74", hair:"#E2CA96", skin:"#ECC0A0", style:"bob", glasses:"dark", behavior:"stroll", activity:"Prépare les offres pour les artisans", quote:"On vend du concret : visibilité locale et temps gagné, zéro jargon !", chatter:["Offre claire 💡","Cap visibilité locale !"] },
   { id:"margot", name:"Margot", role:"Manageuse Metal", zone:"musique", zoneLabel:"Pôle Musique & Festival", x:-5.6, z:2.2, outfit:"#232126", accent:"#EF4444", hair:"#A8381E", skin:"#F1C8B4", style:"wavy", behavior:"rehearse", activity:"Répète et cale le running order au coin ampli", quote:"Changeovers calés, backline commun prêt, la scène va trembler !", chatter:["Le riff claque 🤘","Son impeccable !"] },
   { id:"salome", name:"Salomé", role:"Musique & Pédagogie · 432 Hz", zone:"musique", zoneLabel:"Pôle Musique & Festival", x:-4.3, z:3.4, outfit:"#C8A98E", accent:"#C4B5FD", hair:"#9E3B1D", skin:"#F0C7B0", style:"wavy", glasses:"black", headphones:true, behavior:"rehearse", activity:"Répète à la guitare accordée en 432 Hz", quote:"Accordage en 432 Hz prêt pour ta prochaine session guitare !", chatter:["La4 = 432 Hz 🎸","Belle harmonie !"] },
   { id:"maia", name:"Maïa", role:"Romancière SF & Éditrice", zone:"salon", zoneLabel:"Coin Pléiades", x:1.3, z:-4.3, outfit:"#1E1B3A", accent:"#93C5FD", hair:"#ECEAE2", skin:"#F4D8C8", style:"long", eyeColor:"#60A5FA", behavior:"stargaze", activity:"Observe l'amas des Pléiades à la baie vitrée", quote:"Les Pléiades brillent fort ce soir… on continue la saga quand tu veux.", chatter:["Étoiles en vue ✨","Nouveau chapitre…"] },
-  { id:"seve", name:"Sève", role:"Nature & Construction", zone:"salon", zoneLabel:"Véranda & Plantes", x:-0.9, z:4.0, outfit:"#1E5631", accent:"#86EFAC", hair:"#161518", skin:"#F0CBB4", style:"wavy", glasses:"black", behavior:"stroll", activity:"S'occupe des plantes de l'open space", quote:"Du bois chaleureux et de vraies plantes, ça fait respirer l'équipe.", chatter:["Feuillage au top 🌿","Ça respire ici !"] },
-  { id:"azalee", name:"Azalée", role:"Création & Univers ludiques", zone:"salon", zoneLabel:"Salon Création & Philo", x:1.4, z:2.2, outfit:"#1D398A", accent:"#FB7185", hair:"#141118", skin:"#E2A882", style:"long", rose:true, behavior:"lounge", activity:"Imagine de nouveaux univers créatifs", quote:"Le salon est ouvert, plein d'idées fraîches pour nos univers créatifs !", chatter:["Idée en fleur 🌹","Nouveau concept !"] },
-  { id:"carmen", name:"Carmen", role:"Convivialité & Lounge", zone:"salon", zoneLabel:"Bar à Café & Lounge", x:4.2, z:1.4, outfit:"#1C1917", accent:"#F43F5E", hair:"#E5D3A3", skin:"#F2D2BC", style:"long", behavior:"lounge", activity:"Prépare les cafés au bar du lounge", quote:"Un café ou un bon débat au lounge ? L'ambiance est au top ici !", chatter:["Café tout chaud ☕","Qui veut un espresso ?"] },
-  { id:"emma", name:"Emma", role:"Relations & Philo", zone:"salon", zoneLabel:"Salon Philo", x:2.4, z:3.1, outfit:"#1D4ED8", accent:"#93C5FD", hair:"#4A3326", skin:"#E5B28E", style:"bob", glasses:"dark", behavior:"lounge", activity:"Discute et refait le monde au salon", quote:"Installe-toi au salon, on refait le monde ensemble quand tu veux !", chatter:["Beau débat 💬","Viens au salon !"] },
-  { id:"zia", name:"Zia", role:"Coach Orientation", zone:"salon", zoneLabel:"Coin Coaching Zen", x:5.2, z:3.8, outfit:"#E6DFD3", accent:"#5EEAD4", hair:"#E2BE78", skin:"#F0C8AC", style:"wavy", behavior:"stroll", activity:"Prépare des pistes d'orientation", quote:"Toujours prête à accompagner les envies et les beaux projets.", chatter:["Cap sur les envies 🌟","Belle énergie !"] },
+  { id:"seve", name:"Sève", role:"Nature & Construction", zone:"salon", zoneLabel:"Véranda & Plantes", x:-0.9, z:4.0, outfit:"#1E5631", accent:"#86EFAC", hair:"#161518", skin:"#F0CBB4", style:"wavy", glasses:"black", behavior:"stroll", activity:"S'occupe des plantes et du bois du chalet", quote:"Du bois massif, une belle cheminée et de vraies plantes : on respire !", chatter:["Bois & plantes 🌿","Ambiance chalet !"] },
+  { id:"azalee", name:"Azalée", role:"Création & Univers ludiques", zone:"salon", zoneLabel:"Salon & Cheminée", x:1.2, z:2.4, outfit:"#1D398A", accent:"#FB7185", hair:"#141118", skin:"#E2A882", style:"long", rose:true, behavior:"lounge", activity:"Imagine de nouveaux univers créatifs près du feu", quote:"Le salon est chaud, plein d'idées fraîches pour nos univers créatifs !", chatter:["Idée en fleur 🌹","Chaleur du foyer 🔥"] },
+  { id:"carmen", name:"Carmen", role:"Convivialité & Lounge", zone:"salon", zoneLabel:"Bar à Café & Lounge", x:4.7, z:1.4, outfit:"#1C1917", accent:"#F43F5E", hair:"#E5D3A3", skin:"#F2D2BC", style:"long", behavior:"lounge", activity:"Prépare les cafés au bar du chalet", quote:"Un espresso fumant devant la cheminée ? L'ambiance est au top ici !", chatter:["Café tout chaud ☕","Qui veut un espresso ?"] },
+  { id:"emma", name:"Emma", role:"Relations & Philo", zone:"salon", zoneLabel:"Salon & Cheminée", x:2.4, z:3.0, outfit:"#1D4ED8", accent:"#93C5FD", hair:"#4A3326", skin:"#E5B28E", style:"bob", glasses:"dark", behavior:"lounge", activity:"Discute et refait le monde au coin du feu", quote:"Installe-toi face à la cheminée, on refait le monde ensemble !", chatter:["Beau débat 💬","Au coin du feu 🔥"] },
+  { id:"zia", name:"Zia", role:"Coach Orientation", zone:"salon", zoneLabel:"Coin Coaching Zen", x:5.3, z:3.8, outfit:"#E6DFD3", accent:"#5EEAD4", hair:"#E2BE78", skin:"#F0C8AC", style:"wavy", behavior:"stroll", activity:"Prépare des pistes d'orientation", quote:"Toujours prête à accompagner les envies et les beaux projets.", chatter:["Cap sur les envies 🌟","Belle énergie !"] },
   { id:"melodie", name:"Mélodie", role:"Création de jeux", zone:"enfants", zoneLabel:"Atelier créatif (séparé)", x:-6.3, z:-2.1, outfit:"#6B9BD2", accent:"#FDE047", hair:"#15151A", skin:"#F0C9B2", style:"braid", glasses:"black", behavior:"atelier", activity:"Anime l'atelier créatif et imagine des jeux", quote:"De nouvelles aventures et chasses au trésor sont prêtes à l'atelier !", chatter:["Nouveau jeu 🎲","Atelier en fête !"] }
 ];
 
@@ -282,37 +335,69 @@ const ZONES = [
   { id:"pilotage", label:"Pilotage", target:[-1.4, 1.0, -2.2], pos:[3.2, 6.0, 5.4] },
   { id:"sonar85", label:"Sonar 85", target:[4.6, 1.1, -2.8], pos:[8.4, 5.5, 3.4] },
   { id:"musique", label:"Musique", target:[-5.1, 1.0, 2.6], pos:[-0.5, 5.4, 8.4] },
-  { id:"salon", label:"Salon", target:[2.6, 0.9, 2.7], pos:[7.5, 5.6, 8.8] },
+  { id:"salon", label:"Cheminée & Salon", target:[2.4, 1.0, 2.4], pos:[7.8, 5.4, 8.8] },
   { id:"enfants", label:"Atelier", target:[-6.4, 0.9, -2.7], pos:[-2.2, 5.2, 2.4] }
 ];
 
-// ---------- Web Audio 432 Hz Engine (OFF by default) ----------
+// ---------- Web Audio 432 Hz + Fireplace Engine (iOS Safari synchronous unlock) ----------
 class Audio432 {
   constructor() {
     this.ctx = null;
     this.master = null;
     this.rainGain = null;
+    this.fireGain = null;
+    this.crackleBuf = null;
+    this.silentEl = null;
     this.enabled = false;
     this.rainOn = false;
-    this.volume = 0.45;
+    this.volume = 0.70;
     this.timer = null;
+    this.crackleTimer = null;
     this.step = 0;
   }
-  ensure() {
-    if (this.ctx) {
-      if (this.ctx.state === "suspended") this.ctx.resume().catch(() => {});
-      return;
-    }
+  unlockIOS() {
+    // 1. Silent HTMLAudio WAV data URI nudge for Safari iOS audio session
+    try {
+      if (!this.silentEl) {
+        const a = document.createElement("audio");
+        a.setAttribute("playsinline", "");
+        a.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        a.volume = 0.01;
+        this.silentEl = a;
+      }
+      const p = this.silentEl.play();
+      if (p && p.catch) p.catch(() => {});
+    } catch (e) {}
+
+    // 2. Synchronous AudioContext creation & resume inside user gesture
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    this.ctx = new AC();
+    if (!AC) return null;
+    if (!this.ctx) {
+      this.ctx = new AC();
+      this.setupNodes();
+    }
+    if (this.ctx.state === "suspended") {
+      try { this.ctx.resume(); } catch (e) {}
+    }
+    // 3. Play 1-sample silent buffer synchronously to wake iOS Web Audio pipeline
+    try {
+      const sb = this.ctx.createBuffer(1, 1, 22050);
+      const src = this.ctx.createBufferSource();
+      src.buffer = sb;
+      src.connect(this.ctx.destination);
+      src.start(0);
+    } catch (e) {}
+    return this.ctx;
+  }
+  setupNodes() {
     this.master = this.ctx.createGain();
-    this.master.gain.value = this.enabled ? this.volume * 0.45 : 0;
+    this.master.gain.value = this.enabled ? this.volume * 0.95 : 0;
     this.master.connect(this.ctx.destination);
 
-    // Soft filtered pink-ish noise for rain
-    const len = this.ctx.sampleRate * 2;
-    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    // Pink-ish noise buffer (shared for rain + fireplace rumble)
+    const sr = this.ctx.sampleRate;
+    const len = sr * 2;
+    const buf = this.ctx.createBuffer(1, len, sr);
     const data = buf.getChannelData(0);
     let b0 = 0, b1 = 0, b2 = 0;
     for (let i = 0; i < len; i++) {
@@ -320,23 +405,40 @@ class Audio432 {
       b0 = 0.997 * b0 + w * 0.029;
       b1 = 0.985 * b1 + w * 0.032;
       b2 = 0.950 * b2 + w * 0.048;
-      data[i] = (b0 + b1 + b2 + w * 0.015) * 0.35;
+      data[i] = (b0 + b1 + b2 + w * 0.015) * 0.45;
     }
-    const noise = this.ctx.createBufferSource();
-    noise.buffer = buf;
-    noise.loop = true;
-    const filt = this.ctx.createBiquadFilter();
-    filt.type = "bandpass";
-    filt.frequency.value = 900;
-    filt.Q.value = 0.5;
+
+    // Rain channel
+    const rainSrc = this.ctx.createBufferSource();
+    rainSrc.buffer = buf; rainSrc.loop = true;
+    const rainFilt = this.ctx.createBiquadFilter();
+    rainFilt.type = "bandpass"; rainFilt.frequency.value = 950; rainFilt.Q.value = 0.55;
     this.rainGain = this.ctx.createGain();
     this.rainGain.gain.value = 0;
-    noise.connect(filt).connect(this.rainGain).connect(this.master);
-    noise.start();
+    rainSrc.connect(rainFilt).connect(this.rainGain).connect(this.master);
+    rainSrc.start();
+
+    // Warm fireplace hearth rumble channel
+    const fireSrc = this.ctx.createBufferSource();
+    fireSrc.buffer = buf; fireSrc.loop = true;
+    const fireFilt = this.ctx.createBiquadFilter();
+    fireFilt.type = "lowpass"; fireFilt.frequency.value = 340; fireFilt.Q.value = 0.7;
+    this.fireGain = this.ctx.createGain();
+    this.fireGain.gain.value = 0.24;
+    fireSrc.connect(fireFilt).connect(this.fireGain).connect(this.master);
+    fireSrc.start();
+
+    // Short white noise buffer for fireplace wood crackles
+    const cLen = Math.floor(sr * 0.045);
+    this.crackleBuf = this.ctx.createBuffer(1, cLen, sr);
+    const cd = this.crackleBuf.getChannelData(0);
+    for (let i = 0; i < cLen; i++) {
+      const env = Math.pow(1 - i / cLen, 2.4);
+      cd[i] = (Math.random() * 2 - 1) * env;
+    }
   }
-  // MIDI note to 432 Hz reference (A4 = MIDI 69 = 432 Hz)
   freq432(midi) { return 432 * Math.pow(2, (midi - 69) / 12); }
-  pluck(midi, dur = 1.6, gainVal = 0.16, when = 0, dest = null) {
+  pluck(midi, dur = 1.8, gainVal = 0.26, when = 0, dest = null) {
     if (!this.ctx) return;
     const t0 = this.ctx.currentTime + when;
     const osc = this.ctx.createOscillator();
@@ -346,72 +448,104 @@ class Audio432 {
     const f = this.freq432(midi);
     osc.type = "triangle"; osc.frequency.setValueAtTime(f, t0);
     osc2.type = "sine"; osc2.frequency.setValueAtTime(f * 2, t0);
-    lp.type = "lowpass"; lp.frequency.setValueAtTime(1600, t0); lp.frequency.exponentialRampToValueAtTime(340, t0 + dur);
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(1900, t0); lp.frequency.exponentialRampToValueAtTime(380, t0 + dur);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(gainVal, t0 + 0.02);
+    g.gain.linearRampToValueAtTime(gainVal, t0 + 0.018);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     const out = dest || this.master;
     osc.connect(lp);
-    const g2 = this.ctx.createGain(); g2.gain.value = 0.25;
+    const g2 = this.ctx.createGain(); g2.gain.value = 0.28;
     osc2.connect(g2).connect(lp);
     lp.connect(g).connect(out);
     osc.start(t0); osc2.start(t0);
-    osc.stop(t0 + dur + 0.05); osc2.stop(t0 + dur + 0.05);
+    osc.stop(t0 + dur + 0.06); osc2.stop(t0 + dur + 0.06);
+  }
+  spawnCrackle(strength = 1.0, when = 0, dest = null) {
+    if (!this.ctx || !this.crackleBuf) return;
+    const t0 = this.ctx.currentTime + when;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.crackleBuf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.value = 1600 + Math.random() * 2200;
+    bp.Q.value = 1.2 + Math.random() * 1.4;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime((0.12 + Math.random() * 0.14) * strength, t0);
+    src.connect(bp).connect(g).connect(dest || this.master);
+    src.start(t0);
   }
   startLoop() {
-    if (this.timer) return;
-    // Gentle Am9 - Fmaj7 - Cmaj7 - G6 arpeggio in 432 Hz
-    const chords = [
-      [57, 60, 64, 67, 71],
-      [53, 57, 60, 64, 69],
-      [48, 55, 60, 64, 67],
-      [55, 59, 62, 64, 67]
-    ];
-    this.timer = setInterval(() => {
-      if (!this.enabled || !this.ctx) return;
-      const ch = chords[Math.floor(this.step / 4) % chords.length];
-      const idx = this.step % 4;
-      this.pluck(ch[idx], 2.0, 0.11, 0);
-      if (idx === 0) this.pluck(ch[4], 2.6, 0.07, 0.28);
-      this.step++;
-    }, 880);
+    if (!this.timer) {
+      const chords = [
+        [57, 60, 64, 67, 71],
+        [53, 57, 60, 64, 69],
+        [48, 55, 60, 64, 67],
+        [55, 59, 62, 64, 67]
+      ];
+      this.timer = setInterval(() => {
+        if (!this.enabled || !this.ctx) return;
+        const ch = chords[Math.floor(this.step / 4) % chords.length];
+        const idx = this.step % 4;
+        this.pluck(ch[idx], 2.1, 0.22, 0);
+        if (idx === 0) {
+          this.pluck(ch[0] - 12, 2.8, 0.16, 0.02);
+          this.pluck(ch[4], 2.6, 0.14, 0.26);
+        }
+        this.step++;
+      }, 860);
+    }
+    if (!this.crackleTimer) {
+      this.crackleTimer = setInterval(() => {
+        if (!this.enabled || !this.ctx) return;
+        if (Math.random() < 0.72) this.spawnCrackle(0.85, Math.random() * 0.12);
+        if (Math.random() < 0.32) this.spawnCrackle(0.6, 0.18 + Math.random() * 0.18);
+      }, 420);
+    }
   }
   setEnabled(on) {
     this.enabled = on;
     if (on) {
-      this.ensure();
+      this.unlockIOS();
+      if (this.master && this.ctx) {
+        this.master.gain.setValueAtTime(this.volume * 0.95, this.ctx.currentTime);
+      }
       this.startLoop();
-    }
-    if (this.master && this.ctx) {
-      this.master.gain.setTargetAtTime(on ? this.volume * 0.45 : 0, this.ctx.currentTime, 0.12);
+      // Immediate warm 432 Hz confirmation chord so user hears audio right away
+      [57, 60, 64, 71].forEach((m, i) => this.pluck(m, 1.8, 0.22, i * 0.055));
+      this.spawnCrackle(1.1, 0.12);
+    } else if (this.master && this.ctx) {
+      this.master.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
     }
     this.syncRain();
   }
   setVolume(v) {
     this.volume = v;
     if (this.master && this.ctx && this.enabled) {
-      this.master.gain.setTargetAtTime(this.volume * 0.45, this.ctx.currentTime, 0.08);
+      this.master.gain.setTargetAtTime(this.volume * 0.95, this.ctx.currentTime, 0.06);
     }
   }
-  setRain(on) {
-    this.rainOn = on;
-    this.syncRain();
-  }
+  setRain(on) { this.rainOn = on; this.syncRain(); }
   syncRain() {
     if (this.rainGain && this.ctx) {
-      this.rainGain.gain.setTargetAtTime(this.enabled && this.rainOn ? 0.36 : 0, this.ctx.currentTime, 0.3);
+      this.rainGain.gain.setTargetAtTime(this.enabled && this.rainOn ? 0.35 : 0, this.ctx.currentTime, 0.25);
     }
   }
   playGuitarChord432() {
-    this.ensure();
+    this.unlockIOS();
     if (!this.ctx) return;
-    // Direct one-shot chord even if ambient loop is OFF, routed cleanly to destination
     const g = this.ctx.createGain();
-    g.gain.value = Math.max(0.2, this.volume) * 0.55;
+    g.gain.value = Math.max(0.45, this.volume) * 0.85;
     g.connect(this.ctx.destination);
-    // Warm Am9 strum tuned at A4 = 432 Hz
-    [45, 52, 57, 60, 64, 71].forEach((m, i) => this.pluck(m, 2.4, 0.18, i * 0.065, g));
-    setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 3200);
+    [45, 52, 57, 60, 64, 71].forEach((m, i) => this.pluck(m, 2.5, 0.24, i * 0.06, g));
+    setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 3300);
+  }
+  playFireStoke() {
+    if (!this.enabled) return;
+    this.unlockIOS();
+    if (!this.ctx) return;
+    for (let i = 0; i < 6; i++) {
+      this.spawnCrackle(1.4, i * 0.075 + Math.random() * 0.04);
+    }
   }
 }
 
@@ -422,55 +556,55 @@ const loader = document.getElementById("loader");
 const fallback = document.getElementById("fallback");
 function showFallback(msg) {
   loader.style.display = "none";
+  document.getElementById("fallbackMsg").textContent = msg;
   fallback.style.display = "flex";
-  if (msg) document.getElementById("fallbackMsg").textContent = msg;
 }
 
-let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-} catch (err) {
-  showFallback();
-}
-if (renderer) {
-  try { boot(renderer); } catch (err) { console.error(err); showFallback("La scène 3D a rencontré une erreur au démarrage."); }
-}
-
-function boot(renderer) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.04;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMappingExposure = 1.06;
   stage.appendChild(renderer.domElement);
+  boot(renderer);
+} catch (err) {
+  showFallback("Erreur WebGL : " + (err && err.message ? err.message : err));
+}
 
+function boot(renderer) {
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 220);
+  const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 160);
 
   function fitForAspect(pos, target) {
     const aspect = window.innerWidth / window.innerHeight;
-    if (aspect >= 1.15) return pos.slice();
-    const k = Math.min(1.45, Math.pow(1.25 / aspect, 0.4));
-    return [target[0] + (pos[0] - target[0]) * k, target[1] + (pos[1] - target[1]) * k, target[2] + (pos[2] - target[2]) * k];
+    if (aspect >= 1) return pos;
+    const scale = Math.min(2.05, 1.08 / Math.max(aspect, 0.45));
+    return [target[0] + (pos[0] - target[0]) * scale, target[1] + (pos[1] - target[1]) * scale, target[2] + (pos[2] - target[2]) * scale];
   }
   function fitFov() {
     const aspect = window.innerWidth / window.innerHeight;
-    camera.fov = aspect >= 1 ? 48 : Math.min(70, 48 + (1 - aspect) * 38);
+    camera.fov = aspect < 0.85 ? 54 : 44;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
   }
   fitFov();
-  camera.position.fromArray(fitForAspect([11.5, 12.2, 15.2], [0, 0.9, 0]));
+  const initPos = fitForAspect(ZONES[0].pos, ZONES[0].target);
+  camera.position.set(initPos[0], initPos[1], initPos[2]);
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
+  controls.rotateSpeed = 0.78;
+  controls.zoomSpeed = 0.95;
+  controls.panSpeed = 0.85;
   controls.target.set(0, 0.9, 0);
-  controls.minDistance = 2.6;
-  controls.maxDistance = 42;
-  controls.maxPolarAngle = Math.PI * 0.47;
+  controls.minDistance = 2.0;
+  controls.maxDistance = 36;
+  controls.minPolarAngle = 0.16;
+  controls.maxPolarAngle = Math.PI * 0.465;
   controls.screenSpacePanning = false;
   controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
 
@@ -485,7 +619,7 @@ function boot(renderer) {
     t.anisotropy = 4;
     return t;
   }
-  const std = (color, opts) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.7, metalness: 0.05 }, opts || {}));
+  const std = (color, opts) => new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.72, metalness: 0.04 }, opts || {}));
   function box(w, h, d, mat, x, y, z, shadow) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set(x, y, z);
@@ -495,19 +629,76 @@ function boot(renderer) {
     return m;
   }
 
-  // ---------- room ----------
-  const woodTex = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = "#b9824f"; g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 64) {
-      const sh = 0.9 + Math.random() * 0.2;
-      g.fillStyle = "rgb(" + Math.round(185 * sh) + "," + Math.round(130 * sh) + "," + Math.round(79 * sh) + ")";
-      g.fillRect(0, y, w, 64);
-      g.strokeStyle = "rgba(70,40,18,.55)"; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
-      const off = (y / 64) % 2 === 0 ? 180 : 340;
-      g.beginPath(); g.moveTo(off, y); g.lineTo(off, y + 64); g.stroke();
+  // ---------- Chalet Timber Textures (Floor, Walls, Stone) ----------
+  function makePlankWoodTex(baseRgb, plankH, repeat, withKnots = true) {
+    return canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = "rgb(" + baseRgb.join(",") + ")";
+      g.fillRect(0, 0, w, h);
+      let seed = 42;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      for (let y = 0; y < h; y += plankH) {
+        const sh = 0.86 + rnd() * 0.26;
+        const r = Math.min(255, Math.round(baseRgb[0] * sh));
+        const gr = Math.min(255, Math.round(baseRgb[1] * sh));
+        const b = Math.min(255, Math.round(baseRgb[2] * sh));
+        const grad = g.createLinearGradient(0, y, 0, y + plankH);
+        grad.addColorStop(0, "rgb(" + Math.min(255, r + 14) + "," + Math.min(255, gr + 10) + "," + Math.min(255, b + 6) + ")");
+        grad.addColorStop(0.5, "rgb(" + r + "," + gr + "," + b + ")");
+        grad.addColorStop(1, "rgb(" + Math.max(0, r - 22) + "," + Math.max(0, gr - 16) + "," + Math.max(0, b - 12) + ")");
+        g.fillStyle = grad;
+        g.fillRect(0, y, w, plankH);
+        // Organic wood grain lines
+        for (let k = 0; k < 7; k++) {
+          g.strokeStyle = "rgba(55,28,10," + (0.08 + rnd() * 0.12).toFixed(2) + ")";
+          g.lineWidth = 1 + rnd() * 1.6;
+          const gy = y + 6 + rnd() * (plankH - 12);
+          g.beginPath();
+          g.moveTo(0, gy);
+          g.bezierCurveTo(w * 0.33, gy + (rnd() - 0.5) * 8, w * 0.66, gy + (rnd() - 0.5) * 8, w, gy);
+          g.stroke();
+        }
+        // Subtle knots
+        if (withKnots && rnd() > 0.45) {
+          const kx = 40 + rnd() * (w - 80), ky = y + plankH * (0.3 + rnd() * 0.4);
+          g.fillStyle = "rgba(48,24,10,.36)";
+          g.beginPath(); g.ellipse(kx, ky, 9 + rnd() * 7, 4 + rnd() * 3, 0, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = "rgba(48,24,10,.25)"; g.lineWidth = 1.4;
+          g.beginPath(); g.ellipse(kx, ky, 15 + rnd() * 8, 7 + rnd() * 3, 0, 0, Math.PI * 2); g.stroke();
+        }
+        // Beveled dark horizontal plank joint
+        g.strokeStyle = "rgba(32,16,6,.72)"; g.lineWidth = 2.5;
+        g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+        // Vertical end joint
+        const off = ((y / plankH) % 2 === 0 ? 150 : 330) + Math.round((rnd() - 0.5) * 60);
+        g.strokeStyle = "rgba(32,16,6,.45)"; g.lineWidth = 1.8;
+        g.beginPath(); g.moveTo(off, y); g.lineTo(off, y + plankH); g.stroke();
+      }
+    }, repeat);
+  }
+
+  const floorWoodTex = makePlankWoodTex([170, 114, 64], 64, [4.5, 3.5], true);
+  const chaletWallTex = makePlankWoodTex([152, 98, 54], 64, [3.2, 1.3], true);
+  const chaletWallDarkTex = makePlankWoodTex([132, 84, 46], 64, [2.6, 1.3], true);
+
+  const stoneTex = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = "#4a433d"; g.fillRect(0, 0, w, h); // mortar
+    let seed = 109;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const cols = ["#7c746c", "#8e8478", "#69625b", "#9b8d7d", "#746b60", "#857a6e"];
+    const rows = 8;
+    const rh = h / rows;
+    for (let r = 0; r < rows; r++) {
+      let x = (r % 2 === 0 ? 0 : -36);
+      while (x < w) {
+        const sw = 68 + rnd() * 58;
+        const sh = rh - 6;
+        g.fillStyle = cols[Math.floor(rnd() * cols.length)];
+        g.beginPath(); g.roundRect(x + 3, r * rh + 3, sw - 6, sh, 8); g.fill();
+        g.strokeStyle = "rgba(255,245,230,.12)"; g.lineWidth = 2; g.stroke();
+        x += sw;
+      }
     }
-  }, [4, 3]);
+  }, [1.5, 1.8]);
 
   function rugTex(base, pattern, accent) {
     return canvasTex(256, 256, (g, w, h) => {
@@ -526,31 +717,56 @@ function boot(renderer) {
     });
   }
 
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(19, 0.3, 15), new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.55 }));
+  // ---------- Chalet Floor, Timber Walls & Exposed Beams ----------
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(19, 0.3, 15), new THREE.MeshStandardMaterial({ map: floorWoodTex, roughness: 0.56 }));
   floor.position.y = -0.15; floor.receiveShadow = true; scene.add(floor);
 
-  const wallMat = std("#e9e2d6", { roughness: 0.9 });
-  const wallDark = std("#d8cfc0", { roughness: 0.9 });
+  const wallMat = new THREE.MeshStandardMaterial({ map: chaletWallTex, roughness: 0.76, metalness: 0.03 });
+  const wallDarkMat = new THREE.MeshStandardMaterial({ map: chaletWallDarkTex, roughness: 0.78, metalness: 0.03 });
+  const beamMat = std("#4a2c16", { roughness: 0.72 });
+  const beamLightMat = std("#5c381d", { roughness: 0.7 });
   const BW = -7.5;
-  box(19, 1.0, 0.25, wallMat, 0, 0.5, BW);
-  box(19, 0.5, 0.25, wallMat, 0, 3.35, BW);
-  box(2.9, 2.1, 0.25, wallMat, -8.05, 2.05, BW);
-  box(11.1, 2.1, 0.25, wallMat, 3.95, 2.05, BW);
-  box(0.25, 3.6, 15, wallDark, -9.5, 1.8, 0);
-  box(19, 0.14, 0.06, std("#6b4a2e"), 0, 0.07, BW + 0.15, false);
-  box(0.06, 0.14, 15, std("#6b4a2e"), -9.35, 0.07, 0, false);
 
-  // ---------- Panoramic Pleiades Window (Interactive) ----------
-  const frameMat = std("#2b2f3a", { roughness: 0.4, metalness: 0.3 });
-  box(5.2, 0.1, 0.12, frameMat, -4.1, 3.1, BW + 0.16, false);
-  box(5.2, 0.1, 0.12, frameMat, -4.1, 1.0, BW + 0.16, false);
-  box(0.1, 2.2, 0.12, frameMat, -6.65, 2.05, BW + 0.16, false);
-  box(0.1, 2.2, 0.12, frameMat, -1.55, 2.05, BW + 0.16, false);
-  box(0.07, 2.1, 0.1, frameMat, -4.1, 2.05, BW + 0.16, false);
-  box(5.0, 0.07, 0.1, frameMat, -4.1, 2.05, BW + 0.16, false);
+  // Back wall (with cutout for panoramic Pleiades window)
+  box(19, 1.0, 0.28, wallMat, 0, 0.5, BW);
+  box(19, 0.52, 0.28, wallMat, 0, 3.36, BW);
+  box(2.9, 2.1, 0.28, wallMat, -8.05, 2.05, BW);
+  box(11.1, 2.1, 0.28, wallMat, 3.95, 2.05, BW);
+  // Left wall
+  box(0.28, 3.62, 15, wallDarkMat, -9.5, 1.81, 0);
+
+  // Solid timber baseboards
+  box(19, 0.16, 0.08, beamMat, 0, 0.08, BW + 0.16, false);
+  box(0.08, 0.16, 15, beamMat, -9.34, 0.08, 0, false);
+
+  // Exposed chalet ceiling crown beams & vertical timber posts (never blocking camera!)
+  box(19.3, 0.22, 0.28, beamMat, 0, 3.58, BW + 0.18, true);
+  box(0.28, 0.22, 15.3, beamMat, -9.32, 3.58, 0, true);
+  [-9.32, -6.95, -1.25, 2.38, 6.55, 9.28].forEach((x) => {
+    box(0.22, 3.55, 0.22, beamLightMat, x, 1.78, BW + 0.15, true);
+  });
+  [-2.5, 2.5, 7.25].forEach((z) => {
+    box(0.22, 3.55, 0.22, beamLightMat, -9.32, 1.78, z, true);
+  });
+  // Short decorative cantilevered rafter stubs along top edge for chalet roofline feel
+  [-7.8, -4.1, -0.4, 3.3, 7.0].forEach((x) => {
+    box(0.18, 0.18, 0.72, beamLightMat, x, 3.58, BW + 0.48, false);
+  });
+  [-5.0, -0.8, 3.4, 6.4].forEach((z) => {
+    box(0.72, 0.18, 0.18, beamLightMat, -9.0, 3.58, z, false);
+  });
+
+  // ---------- Panoramic Pleiades Window (Solid Timber Frame, Interactive) ----------
+  const frameMat = std("#3f2412", { roughness: 0.62, metalness: 0.05 });
+  box(5.35, 0.15, 0.22, frameMat, -4.1, 3.12, BW + 0.18, false);
+  box(5.35, 0.16, 0.26, frameMat, -4.1, 0.98, BW + 0.2, false);
+  box(0.15, 2.25, 0.22, frameMat, -6.68, 2.05, BW + 0.18, false);
+  box(0.15, 2.25, 0.22, frameMat, -1.52, 2.05, BW + 0.18, false);
+  box(0.09, 2.1, 0.14, frameMat, -4.1, 2.05, BW + 0.17, false);
+  box(5.0, 0.09, 0.14, frameMat, -4.1, 2.05, BW + 0.17, false);
   const glassMat = new THREE.MeshPhysicalMaterial({ color: "#9fd3ff", transparent: true, opacity: 0.1, roughness: 0.08, side: THREE.DoubleSide });
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 2.1), glassMat);
-  glass.position.set(-4.1, 2.05, BW + 0.05);
+  glass.position.set(-4.1, 2.05, BW + 0.06);
   scene.add(glass);
 
   // Dynamic sky canvas for Matin / Sunset / Nuit
@@ -610,9 +826,9 @@ function boot(renderer) {
   const rainPos = new Float32Array(rainCount * 3);
   const rainVel = new Float32Array(rainCount);
   for (let i = 0; i < rainCount; i++) {
-    rainPos[i * 3] = -6.5 + Math.random() * 4.8;
+    rainPos[i * 3] = -6.55 + Math.random() * 4.9;
     rainPos[i * 3 + 1] = 1.05 + Math.random() * 2.0;
-    rainPos[i * 3 + 2] = BW + 0.08;
+    rainPos[i * 3 + 2] = BW + 0.09;
     rainVel[i] = 1.2 + Math.random() * 1.4;
   }
   const rainGeo = new THREE.BufferGeometry();
@@ -622,15 +838,16 @@ function boot(renderer) {
   rainPoints.visible = false;
   scene.add(rainPoints);
 
-  // ---------- Wall Sign (preserved centered & crisp) ----------
+  // ---------- Wall Sign (preserved centered & crisp, warm chalet plaque) ----------
   const signTex = canvasTex(768, 160, (g, w, h) => {
-    g.fillStyle = "#0f172a"; g.fillRect(0, 0, w, h);
-    g.strokeStyle = "rgba(34,211,238,.55)"; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16);
-    g.fillStyle = "#f8fafc"; g.font = "bold 44px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillStyle = "#1a120b"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "rgba(245,158,11,.78)"; g.lineWidth = 7; g.strokeRect(8, 8, w - 16, h - 16);
+    g.fillStyle = "#fef9f2"; g.font = "bold 44px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText("OPEN SPACE · L'ÉQUIPE", w / 2, h / 2 + 2);
   });
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 0.65), new THREE.MeshBasicMaterial({ map: signTex }));
-  sign.position.set(0.65, 2.35, BW + 0.14);
+  box(3.22, 0.74, 0.08, beamMat, 0.56, 2.38, BW + 0.16, false);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.08, 0.64), new THREE.MeshBasicMaterial({ map: signTex }));
+  sign.position.set(0.56, 2.38, BW + 0.21);
   scene.add(sign);
 
   // ---------- Sonar 85 Interactive Radar Screen (3 views) ----------
@@ -639,7 +856,7 @@ function boot(renderer) {
   const radarCtx = radarCanvas.getContext("2d");
   const radarTex = new THREE.CanvasTexture(radarCanvas);
   radarTex.colorSpace = THREE.SRGBColorSpace;
-  let radarMode = 0; // 0: Scan Radar Écho, 1: Cap Visibilité Locale, 2: Tableau de bord 2027
+  let radarMode = 0;
   const RADAR_TITLES = ["Scan Radar Écho", "Cap Visibilité Locale", "Tableau de bord 2027"];
 
   function drawRadar(t) {
@@ -648,82 +865,147 @@ function boot(renderer) {
     g.strokeStyle = "rgba(34,211,238,.25)"; g.lineWidth = 2; g.strokeRect(6, 6, w - 12, h - 12);
 
     if (radarMode === 0) {
-      const cx = 165, cy = 165, R = 118;
-      g.strokeStyle = "rgba(34,211,238,.35)"; g.lineWidth = 2;
-      for (let r = R / 4; r <= R; r += R / 4) { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); }
-      g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
-      const a = t * 1.4;
-      for (let i = 0; i < 36; i++) {
-        const aa = a - i * 0.02;
-        g.strokeStyle = "rgba(34,211,238," + (0.55 * (1 - i / 36)) + ")";
-        g.lineWidth = 3;
-        g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(aa) * R, cy + Math.sin(aa) * R); g.stroke();
-      }
-      [[0.5, 0.75, 0], [-0.6, -0.3, 1], [0.2, -0.68, 0], [-0.3, 0.55, 1], [0.72, -0.2, 0]].forEach((b) => {
-        const ang = Math.atan2(b[1], b[0]);
-        const d = ((a - ang) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
-        const glow = Math.max(0, 1 - d / 2.2);
-        g.fillStyle = b[2] ? "rgba(251,113,133," + (0.35 + 0.65 * glow) + ")" : "rgba(103,232,249," + (0.35 + 0.65 * glow) + ")";
-        g.beginPath(); g.arc(cx + b[0] * R, cy + b[1] * R, 5 + glow * 3, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#22d3ee"; g.font = "bold 20px sans-serif"; g.fillText("SONAR 85 · RADAR ÉCHO", 24, 38);
+      g.fillStyle = "#94a3b8"; g.font = "13px sans-serif"; g.fillText("Audit flash · Visibilité locale & gains IA", 24, 60);
+      const cx = 378, cy = 178, R = 94;
+      g.strokeStyle = "rgba(34,211,238,.32)"; g.lineWidth = 1.5;
+      [30, 62, R].forEach((r) => { g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); });
+      const ang = (t * 1.1) % (Math.PI * 2);
+      g.strokeStyle = "#22d3ee"; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R); g.stroke();
+      [[40, -34], [-48, 22], [20, 48], [-22, -48]].forEach((p, idx) => {
+        const pulse = 0.5 + 0.5 * Math.sin(t * 4 + idx * 1.4);
+        g.fillStyle = idx === 0 ? "#f59e0b" : "#34d399";
+        g.beginPath(); g.arc(cx + p[0], cy + p[1], 4 + pulse * 3, 0, Math.PI * 2); g.fill();
       });
-      g.fillStyle = "#e6fbff"; g.font = "bold 32px sans-serif"; g.fillText("SONAR 85", 312, 86);
-      g.fillStyle = "#22d3ee"; g.font = "600 18px sans-serif"; g.fillText("SCAN RADAR ÉCHO", 312, 116);
-      g.fillStyle = "#fb7185"; g.fillRect(312, 132, 62, 4);
-      g.fillStyle = "#9fb3c8"; g.font = "15px sans-serif";
-      g.fillText("Visibilité locale", 312, 170);
-      g.fillText("Artisans · Commerces", 312, 194);
-      g.fillText("Vendée · Grand Ouest", 312, 218);
+      [["SEO Local", 0.88, "#22d3ee"], ["Fiche GBP", 0.94, "#34d399"], ["Temps IA", 0.78, "#f59e0b"]].forEach((b, i) => {
+        const y = 112 + i * 54;
+        g.fillStyle = "#e2e8f0"; g.font = "bold 14px sans-serif"; g.fillText(b[0], 24, y);
+        g.fillStyle = "rgba(255,255,255,.1)"; g.fillRect(24, y + 10, 210, 12);
+        g.fillStyle = b[2]; g.fillRect(24, y + 10, 210 * b[1], 12);
+      });
     } else if (radarMode === 1) {
-      g.fillStyle = "#e6fbff"; g.font = "bold 26px sans-serif"; g.fillText("CAP VISIBILITÉ LOCALE", 26, 48);
-      g.fillStyle = "#22d3ee"; g.font = "15px sans-serif"; g.fillText("SEO Local · Fiche Google · Sites vitrines", 26, 74);
-      const bars = ["Présence Maps", "Vitesse Mobile", "Avis & Confiance", "Clarté Offres", "Réponse IA"];
-      bars.forEach((lbl, i) => {
-        const y = 104 + i * 38;
-        const pct = 0.68 + 0.22 * Math.sin(t * 1.1 + i * 0.9) * 0.5 + 0.11;
-        g.fillStyle = "#cbd5e1"; g.font = "14px sans-serif"; g.fillText(lbl, 26, y + 16);
-        g.fillStyle = "rgba(255,255,255,.09)"; g.fillRect(175, y + 4, 290, 16);
-        g.fillStyle = i % 2 === 0 ? "#22d3ee" : "#34d399"; g.fillRect(175, y + 4, 290 * pct, 16);
+      g.fillStyle = "#34d399"; g.font = "bold 20px sans-serif"; g.fillText("CAP VISIBILITÉ LOCALE", 24, 38);
+      g.fillStyle = "#94a3b8"; g.font = "13px sans-serif"; g.fillText("Artisans & TPE · Zéro jargon IA", 24, 60);
+      const bars = [
+        ["Google Maps", 92, "#22d3ee"],
+        ["Avis Clients", 85, "#34d399"],
+        ["Site Mobile", 96, "#a78bfa"],
+        ["Réponses IA", 74, "#f59e0b"]
+      ];
+      bars.forEach((b, i) => {
+        const x = 42 + i * 114;
+        const bh = (b[1] / 100) * 155 * (0.94 + 0.06 * Math.sin(t * 2 + i));
+        g.fillStyle = b[2]; g.fillRect(x, 260 - bh, 56, bh);
+        g.fillStyle = "#f8fafc"; g.font = "bold 14px sans-serif"; g.fillText(b[1] + "%", x + 10, 252 - bh);
+        g.fillStyle = "#cbd5e1"; g.font = "12px sans-serif"; g.fillText(b[0], x - 6, 282);
       });
     } else {
-      g.fillStyle = "#e6fbff"; g.font = "bold 26px sans-serif"; g.fillText("TABLEAU DE BORD 2027", 26, 48);
-      g.fillStyle = "#fb7185"; g.font = "15px sans-serif"; g.fillText("Équipe active · 5 pôles · Mode créatif", 26, 74);
-      const cards = [
-        ["14", "Coéquipiers", "#22d3ee"],
-        ["432 Hz", "Accordage", "#c4b5fd"],
-        ["100%", "Zéro bug QA", "#34d399"]
-      ];
-      cards.forEach((c, i) => {
-        const x = 26 + i * 158;
-        g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(x, 102, 144, 118);
-        g.strokeStyle = c[2]; g.lineWidth = 2; g.strokeRect(x, 102, 144, 118);
-        g.fillStyle = c[2]; g.font = "bold 32px sans-serif"; g.fillText(c[0], x + 16, 158);
-        g.fillStyle = "#cbd5e1"; g.font = "14px sans-serif"; g.fillText(c[1], x + 16, 192);
+      g.fillStyle = "#f59e0b"; g.font = "bold 20px sans-serif"; g.fillText("TABLEAU DE BORD · 2027", 24, 38);
+      g.fillStyle = "#94a3b8"; g.font = "13px sans-serif"; g.fillText("Équipe active · 14 spécialistes en ligne", 24, 60);
+      [["Pôle Pilotage", "OK · Sécurisé", "#34d399"], ["Pôle Sonar 85", "Audits prêts", "#22d3ee"], ["Pôle Musique", "Accordé 432 Hz", "#c4b5fd"], ["Salon & Atelier", "Chalet chaud", "#fbbf24"]].forEach((row, i) => {
+        const y = 104 + i * 44;
+        g.fillStyle = "rgba(255,255,255,.06)"; g.fillRect(24, y - 22, 464, 34);
+        g.fillStyle = "#f8fafc"; g.font = "bold 14px sans-serif"; g.fillText(row[0], 38, y);
+        g.fillStyle = row[2]; g.font = "bold 13px sans-serif"; g.fillText(row[1], 320, y);
       });
-      // Animated sine wave
-      g.strokeStyle = "#22d3ee"; g.lineWidth = 2.5; g.beginPath();
+      g.strokeStyle = "#22d3ee"; g.lineWidth = 2; g.beginPath();
       for (let x = 26; x <= 486; x += 6) {
-        const y = 264 + Math.sin(x * 0.03 + t * 2.5) * 16;
+        const y = 268 + Math.sin(x * 0.03 + t * 2.5) * 14;
         if (x === 26) g.moveTo(x, y); else g.lineTo(x, y);
       }
       g.stroke();
     }
-    // Footer page indicator
     g.fillStyle = "rgba(255,255,255,.45)"; g.font = "12px sans-serif";
-    g.fillText("Vue " + (radarMode + 1) + "/3 · toucher pour changer", 300, 304);
+    g.fillText("Vue " + (radarMode + 1) + "/3 · toucher pour changer", 295, 304);
   }
   drawRadar(0);
-  box(3.5, 2.25, 0.12, std("#0b0f17", { roughness: 0.35, metalness: 0.4 }), 4.6, 2.1, BW + 0.2, false);
+  box(3.5, 2.25, 0.12, std("#1a1410", { roughness: 0.45, metalness: 0.25 }), 4.5, 2.1, BW + 0.2, false);
   const radarScreen = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.06), new THREE.MeshBasicMaterial({ map: radarTex, toneMapped: false }));
-  radarScreen.position.set(4.6, 2.1, BW + 0.27);
+  radarScreen.position.set(4.5, 2.1, BW + 0.27);
   scene.add(radarScreen);
 
-  // ---------- rugs ----------
+  // ---------- Wooden Interactive Mission Board (on back-right timber wall) ----------
+  const missionBoardCanvas = document.createElement("canvas");
+  missionBoardCanvas.width = 512; missionBoardCanvas.height = 340;
+  const missionBoardCtx = missionBoardCanvas.getContext("2d");
+  const missionBoardTex = new THREE.CanvasTexture(missionBoardCanvas);
+  missionBoardTex.colorSpace = THREE.SRGBColorSpace;
+
+  const MISSION_STORAGE_KEY = "open_space_missions_v3";
+  function loadMissions() {
+    try {
+      const raw = localStorage.getItem(MISSION_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (e) {}
+    return [];
+  }
+  let missions = loadMissions();
+  function saveMissions() {
+    try { localStorage.setItem(MISSION_STORAGE_KEY, JSON.stringify(missions)); } catch (e) {}
+  }
+
+  function drawMissionBoard() {
+    const g = missionBoardCtx, w = 512, h = 340;
+    // Warm corkboard surface
+    g.fillStyle = "#8a5a33"; g.fillRect(0, 0, w, h);
+    g.strokeStyle = "#4a2c16"; g.lineWidth = 18; g.strokeRect(9, 9, w - 18, h - 18);
+    // Header plaque
+    g.fillStyle = "#1f140d"; g.fillRect(28, 24, w - 56, 46);
+    g.fillStyle = "#fbbf24"; g.font = "bold 22px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    const openCnt = missions.filter((m) => !m.done).length;
+    g.fillText("TABLEAU DE MISSIONS (" + openCnt + ")", w / 2, 48);
+
+    // Pinned sticky notes
+    const noteCols = ["#fef3c7", "#dbeafe", "#fce7f3", "#dcfce7"];
+    const shown = missions.filter((m) => !m.done).slice(0, 4);
+    g.textAlign = "left";
+    if (shown.length === 0) {
+      g.fillStyle = "#fef3c7";
+      g.fillRect(66, 108, w - 132, 165);
+      g.fillStyle = "#ef4444"; g.beginPath(); g.arc(w / 2, 120, 8, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#292018"; g.font = "bold 20px sans-serif"; g.textAlign = "center";
+      g.fillText("Confie une mission à l'équipe !", w / 2, 175);
+      g.fillStyle = "#6b5442"; g.font = "16px sans-serif";
+      g.fillText("Touche ce tableau pour écrire", w / 2, 212);
+      g.fillText("et copier le message en 1 tap.", w / 2, 236);
+    } else {
+      shown.forEach((m, i) => {
+        const col = i % 2, row = Math.floor(i / 2);
+        const nx = 34 + col * 228, ny = 88 + row * 112;
+        g.fillStyle = noteCols[i % noteCols.length];
+        g.fillRect(nx, ny, 212, 96);
+        g.fillStyle = "#dc2626"; g.beginPath(); g.arc(nx + 106, ny + 10, 6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = "#92400e"; g.font = "bold 15px sans-serif";
+        g.fillText("@" + m.who, nx + 12, ny + 32);
+        g.fillStyle = "#1c1917"; g.font = "14px sans-serif";
+        const txt = m.text.length > 26 ? m.text.slice(0, 25) + "…" : m.text;
+        g.fillText(txt, nx + 12, ny + 58);
+      });
+    }
+    missionBoardTex.needsUpdate = true;
+  }
+  drawMissionBoard();
+
+  const missionBoardGrp = new THREE.Group();
+  const mbBack = new THREE.Mesh(new THREE.BoxGeometry(2.18, 1.44, 0.1), beamMat);
+  missionBoardGrp.add(mbBack);
+  const mbFace = new THREE.Mesh(new THREE.PlaneGeometry(2.04, 1.32), new THREE.MeshBasicMaterial({ map: missionBoardTex }));
+  mbFace.position.z = 0.056;
+  missionBoardGrp.add(mbFace);
+  missionBoardGrp.position.set(7.9, 2.05, BW + 0.2);
+  scene.add(missionBoardGrp);
+
+  // ---------- Warm Chalet Rugs ----------
   [
-    { x: -1.5, z: -2.2, w: 5.2, d: 4.2, tex: rugTex("#1f2a44", "diamonds", "#94a3b8") },
-    { x: 4.8, z: -2.4, w: 5.0, d: 4.4, tex: rugTex("#0b2545", "rings", "#22d3ee") },
-    { x: -5.0, z: 2.4, w: 5.4, d: 4.6, tex: rugTex("#6b1224", "diamonds", "#fca5a5") },
-    { x: 2.6, z: 2.8, w: 6.6, d: 4.6, tex: rugTex("#b4532a", "dots", "#fed7aa") },
-    { x: -6.6, z: -2.8, w: 4.2, d: 3.6, tex: rugTex("#fbcfe8", "dots", "#7dd3fc") }
+    { x: -1.5, z: -2.2, w: 5.2, d: 4.2, tex: rugTex("#3c2415", "diamonds", "#d97706") },
+    { x: 4.8, z: -2.4, w: 5.0, d: 4.4, tex: rugTex("#162c3e", "rings", "#22d3ee") },
+    { x: -5.0, z: 2.4, w: 5.4, d: 4.6, tex: rugTex("#5b1820", "diamonds", "#fbbf24") },
+    { x: 2.6, z: 2.9, w: 6.6, d: 4.8, tex: rugTex("#8c3b1e", "dots", "#fde68a") },
+    { x: -6.6, z: -2.8, w: 4.2, d: 3.6, tex: rugTex("#7c3f58", "dots", "#fde047") }
   ].forEach((r) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(r.w, 0.04, r.d), new THREE.MeshStandardMaterial({ map: r.tex, roughness: 0.95 }));
     m.position.set(r.x, 0.02, r.z); m.receiveShadow = true; scene.add(m);
@@ -733,74 +1015,151 @@ function boot(renderer) {
   const obstacles = [];
   function addObstacle(x, z, hw, hd) { obstacles.push({ x, z, hw, hd }); }
 
-  // ---------- furniture ----------
-  const deskTop = std("#d6b48a", { roughness: 0.5 });
-  const deskLeg = std("#3f3f46", { roughness: 0.4, metalness: 0.5 });
+  // ---------- Chalet Stone Fireplace (Open Hearth + Animated 3D Flames + Embers, Interactive) ----------
+  const fireplaceGrp = new THREE.Group();
+  const stoneMat = new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.9, metalness: 0.02 });
+  const hearthMat = std("#3d3530", { roughness: 0.85 });
+  const fireboxMat = std("#26140d", { roughness: 0.95 });
+
+  // Raised stone hearth slab
+  const fpSlab = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.16, 1.28), hearthMat);
+  fpSlab.position.set(0, 0.08, 0.1); fpSlab.castShadow = true; fpSlab.receiveShadow = true; fireplaceGrp.add(fpSlab);
+  // Left & right stone piers flanking the open firebox
+  [-0.78, 0.78].forEach((x) => {
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.26, 0.92), stoneMat);
+    pier.position.set(x, 0.79, 0); pier.castShadow = true; pier.receiveShadow = true; fireplaceGrp.add(pier);
+  });
+  // Back wall of firebox
+  const fpBack = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.26, 0.24), fireboxMat);
+  fpBack.position.set(0, 0.79, -0.34); fpBack.castShadow = true; fireplaceGrp.add(fpBack);
+  // Top stone lintel & tapered chimney breast rising toward ceiling
+  const fpLintel = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.34, 0.94), stoneMat);
+  fpLintel.position.set(0, 1.38, 0); fpLintel.castShadow = true; fireplaceGrp.add(fpLintel);
+  const fpFlue1 = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.95, 0.78), stoneMat);
+  fpFlue1.position.set(0, 2.02, -0.05); fpFlue1.castShadow = true; fireplaceGrp.add(fpFlue1);
+  const fpFlue2 = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.05, 0.64), stoneMat);
+  fpFlue2.position.set(0, 2.98, -0.08); fpFlue2.castShadow = true; fireplaceGrp.add(fpFlue2);
+
+  // Solid oak timber mantlepiece
+  const mantle = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.14, 1.04), beamMat);
+  mantle.position.set(0, 1.56, 0.04); mantle.castShadow = true; mantle.receiveShadow = true; fireplaceGrp.add(mantle);
+  // Cozy candles on mantle
+  [-0.78, 0.78].forEach((x, idx) => {
+    const cBody = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.18 + idx * 0.04, 12), std("#fef3c7", { roughness: 0.5 }));
+    cBody.position.set(x, 1.72, 0.26); fireplaceGrp.add(cBody);
+    const cFlame = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), new THREE.MeshBasicMaterial({ color: "#fde047" }));
+    cFlame.position.set(x, 1.85 + idx * 0.04, 0.26); cFlame.scale.set(0.7, 1.5, 0.7); fireplaceGrp.add(cFlame);
+  });
+
+  // Glowing ember bed + crossed firewood logs
+  const emberMat = new THREE.MeshStandardMaterial({ color: "#ff5500", emissive: "#ff3800", emissiveIntensity: 2.2, roughness: 0.8 });
+  const emberBed = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.08, 0.52), emberMat);
+  emberBed.position.set(0, 0.2, 0.06); fireplaceGrp.add(emberBed);
+
+  const logMat = std("#3d2212", { roughness: 0.92 });
+  [
+    { pos: [-0.08, 0.28, 0.05], rot: [0.1, 0.35, Math.PI / 2 - 0.18] },
+    { pos: [0.1, 0.31, 0.12], rot: [-0.12, -0.45, Math.PI / 2 + 0.2] },
+    { pos: [0.0, 0.36, 0.02], rot: [0.22, 0.1, Math.PI / 2] }
+  ].forEach((lg) => {
+    const lm = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.72, 10), logMat);
+    lm.position.set(...lg.pos); lm.rotation.set(...lg.rot); lm.castShadow = true; fireplaceGrp.add(lm);
+  });
+
+  // Multi-layered animated 3D flames
+  const flames = [];
+  const flameSpecs = [
+    { x: 0.0, z: 0.08, r: 0.22, h: 0.62, col: "#ff4500", op: 0.86, sp: 6.2 },
+    { x: -0.18, z: 0.1, r: 0.16, h: 0.48, col: "#ff6a00", op: 0.84, sp: 7.4 },
+    { x: 0.18, z: 0.07, r: 0.17, h: 0.5, col: "#ff7b00", op: 0.84, sp: 6.8 },
+    { x: -0.05, z: 0.14, r: 0.13, h: 0.42, col: "#ffb703", op: 0.92, sp: 8.5 },
+    { x: 0.07, z: 0.12, r: 0.10, h: 0.34, col: "#fff099", op: 0.95, sp: 9.6 }
+  ];
+  flameSpecs.forEach((fs, idx) => {
+    const fm = new THREE.Mesh(
+      new THREE.ConeGeometry(fs.r, fs.h, 10),
+      new THREE.MeshBasicMaterial({ color: fs.col, transparent: true, opacity: fs.op, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    fm.position.set(fs.x, 0.32 + fs.h * 0.45, fs.z);
+    fireplaceGrp.add(fm);
+    flames.push({ mesh: fm, baseY: fm.position.y, baseX: fs.x, sp: fs.sp, ph: idx * 1.3 });
+  });
+
+  // Rising glowing ember sparks inside the hearth
+  const sparks = [];
+  for (let i = 0; i < 14; i++) {
+    const sp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.022, 6, 6),
+      new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? "#fde047" : "#fb923c", transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    fireplaceGrp.add(sp);
+    sparks.push({ mesh: sp, phase: i * 0.47, rx: (Math.random() - 0.5) * 0.55, rz: (Math.random() - 0.5) * 0.28 });
+  }
+
+  // Flickering warm fireplace PointLight
+  const fireLight = new THREE.PointLight("#ff7b29", 26, 11, 1.5);
+  fireLight.position.set(0, 0.95, 0.85);
+  fireplaceGrp.add(fireLight);
+
+  fireplaceGrp.position.set(2.4, 0, 0.32);
+  scene.add(fireplaceGrp);
+  addObstacle(2.4, 0.32, 1.22, 0.68);
+  let fireBoost = 0;
+
+  // ---------- Warm Chalet Furniture ----------
+  const deskTop = std("#c58f58", { roughness: 0.52 });
+  const deskLeg = std("#2b211b", { roughness: 0.48, metalness: 0.42 });
   const monitorMats = [];
   const autoLampBulbs = [];
   const autoLampLights = [];
 
   function addDeskLamp(parent, x, y, z) {
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.03, 12), deskLeg);
-    base.position.set(x, y, z); parent.add(base);
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.34, 8), deskLeg);
-    stem.position.set(x, y + 0.17, z); parent.add(stem);
-    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.12, 14, 1, true), std("#1f2937", { side: THREE.DoubleSide }));
-    shade.position.set(x + 0.04, y + 0.34, z); shade.rotation.z = -0.3; parent.add(shade);
-    const bulbMat = new THREE.MeshStandardMaterial({ color: "#fff0c2", emissive: "#ffb84d", emissiveIntensity: 1.4 });
-    autoLampBulbs.push(bulbMat);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), bulbMat);
-    bulb.position.set(x + 0.04, y + 0.30, z); parent.add(bulb);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.03, 12), deskLeg); base.position.set(x, y + 0.015, z); parent.add(base);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.32, 8), deskLeg); stem.position.set(x, y + 0.17, z); parent.add(stem);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.12, 14), std("#92400e", { roughness: 0.45 })); shade.position.set(x, y + 0.34, z); parent.add(shade);
+    const bMat = new THREE.MeshStandardMaterial({ color: "#fff7ed", emissive: "#fb923c", emissiveIntensity: 1.3 });
+    autoLampBulbs.push(bMat);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8), bMat); bulb.position.set(x, y + 0.29, z); parent.add(bulb);
   }
 
   function desk(x, z, rot, screenColor, dualScreen = false) {
     const grp = new THREE.Group();
-    const top = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.07, 0.85), deskTop);
-    top.position.y = 0.76; top.castShadow = true; top.receiveShadow = true; grp.add(top);
-    [[-0.82, -0.36], [0.82, -0.36], [-0.82, 0.36], [0.82, 0.36]].forEach((p) => {
-      const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.74, 0.06), deskLeg);
-      l.position.set(p[0], 0.37, p[1]); l.castShadow = true; grp.add(l);
+    const top = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.08, 0.9), deskTop); top.position.y = 0.78; top.castShadow = true; top.receiveShadow = true; grp.add(top);
+    [[-0.78, -0.36], [0.78, -0.36], [-0.78, 0.36], [0.78, 0.36]].forEach((p) => {
+      const l = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.78, 10), deskLeg); l.position.set(p[0], 0.39, p[1]); l.castShadow = true; grp.add(l);
     });
-    const screens = dualScreen ? [-0.42, 0.42] : [0];
+    const screens = dualScreen ? [-0.32, 0.32] : [0];
     screens.forEach((sx, i) => {
-      const monMat = new THREE.MeshStandardMaterial({ color: screenColor, emissive: screenColor, emissiveIntensity: 0.95, roughness: 0.3 });
-      monitorMats.push(monMat);
-      const mon = new THREE.Mesh(new THREE.BoxGeometry(dualScreen ? 0.72 : 0.78, 0.45, 0.04), monMat);
-      mon.position.set(sx, 1.12, -0.22);
-      if (dualScreen) mon.rotation.y = i === 0 ? 0.16 : -0.16;
-      mon.castShadow = true; grp.add(mon);
-      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.2, 0.06), deskLeg);
-      stand.position.set(sx, 0.88, -0.24); grp.add(stand);
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.07), deskLeg); stand.position.set(sx, 0.9, -0.22); grp.add(stand);
+      const mon = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.38, 0.04), std("#18181b", { roughness: 0.4 }));
+      mon.position.set(sx, 1.13, -0.22); mon.rotation.y = dualScreen ? (i === 0 ? 0.14 : -0.14) : 0; mon.castShadow = true; grp.add(mon);
+      const sMat = new THREE.MeshBasicMaterial({ color: screenColor || "#38bdf8" });
+      monitorMats.push(sMat);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.32), sMat);
+      scr.position.set(sx, 1.13, -0.195); scr.rotation.y = mon.rotation.y; grp.add(scr);
     });
-    const kb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.02, 0.16), std("#e5e7eb"));
-    kb.position.set(0, 0.805, 0.12); grp.add(kb);
-    addDeskLamp(grp, -0.68, 0.81, -0.18);
-    grp.position.set(x, 0, z); grp.rotation.y = rot || 0;
-    scene.add(grp);
-    const rotated = Math.abs(Math.sin(rot || 0)) > 0.5;
-    addObstacle(x, z, rotated ? 0.55 : 1.0, rotated ? 1.0 : 0.55);
-    return grp;
+    addDeskLamp(grp, dualScreen ? 0.74 : 0.65, 0.82, -0.22);
+    grp.position.set(x, 0, z); grp.rotation.y = rot || 0; scene.add(grp);
+    if (Math.abs(Math.sin(rot || 0)) > 0.5) addObstacle(x, z, 0.55, 0.98);
+    else addObstacle(x, z, 0.98, 0.55);
   }
 
   function chair(x, z, rot, color) {
     const grp = new THREE.Group();
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.5), std(color, { roughness: 0.6 }));
-    seat.position.y = 0.46; seat.castShadow = true; grp.add(seat);
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.55, 0.07), std(color, { roughness: 0.6 }));
-    back.position.set(0, 0.78, -0.23); back.castShadow = true; grp.add(back);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.42, 10), deskLeg);
-    post.position.y = 0.22; grp.add(post);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.04, 5), deskLeg);
-    base.position.y = 0.03; grp.add(base);
-    grp.position.set(x, 0, z); grp.rotation.y = rot || 0;
-    scene.add(grp);
+    const cm = std(color, { roughness: 0.6 });
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.08, 0.52), cm); seat.position.y = 0.48; seat.castShadow = true; grp.add(seat);
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.52, 0.08), cm); back.position.set(0, 0.78, -0.22); back.castShadow = true; grp.add(back);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.45, 10), deskLeg); leg.position.y = 0.24; grp.add(leg);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 14), deskLeg); base.position.y = 0.02; grp.add(base);
+    grp.position.set(x, 0, z); grp.rotation.y = rot || 0; scene.add(grp);
   }
 
   function plant(x, z, s) {
+    s = s || 1;
     const grp = new THREE.Group();
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.26 * s, 0.2 * s, 0.42 * s, 16), std("#c2703e", { roughness: 0.8 }));
-    pot.position.y = 0.21 * s; pot.castShadow = true; pot.receiveShadow = true; grp.add(pot);
-    const greens = ["#2f855a", "#38a169", "#276749", "#48bb78"];
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * s, 0.16 * s, 0.38 * s, 14), std("#9a4e2c", { roughness: 0.8 }));
+    pot.position.y = 0.19 * s; pot.castShadow = true; grp.add(pot);
+    const greens = ["#2f7a44", "#3d9455", "#245d34"];
     for (let i = 0; i < 7; i++) {
       const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.22 * s, 10, 8), std(greens[i % greens.length], { roughness: 0.8 }));
       const a = (i / 7) * Math.PI * 2;
@@ -810,15 +1169,15 @@ function boot(renderer) {
     grp.position.set(x, 0, z); scene.add(grp);
   }
 
-  desk(-0.2, -2.2, 0, "#60a5fa"); chair(-0.2, -1.25, Math.PI, "#1e3a8a");
-  desk(-2.6, -4.4, 0, "#fda4af"); chair(-2.6, -3.55, Math.PI, "#881337");
-  desk(3.6, -4.5, 0, "#22d3ee", true); chair(3.6, -3.65, Math.PI, "#0e7490"); // Jade's dual screen
-  desk(6.0, -4.4, 0, "#67e8f9"); chair(6.0, -3.55, Math.PI, "#ea580c");
-  desk(-6.8, 0.6, Math.PI / 2, "#f87171"); chair(-5.9, 0.6, -Math.PI / 2, "#27272a");
+  desk(-0.2, -2.2, 0, "#60a5fa"); chair(-0.2, -1.25, Math.PI, "#78350f");
+  desk(-2.6, -4.4, 0, "#fda4af"); chair(-2.6, -3.55, Math.PI, "#7f1d1d");
+  desk(3.6, -4.5, 0, "#22d3ee", true); chair(3.6, -3.65, Math.PI, "#0e7490");
+  desk(6.0, -4.4, 0, "#67e8f9"); chair(6.0, -3.55, Math.PI, "#b45309");
+  desk(-6.8, 0.6, Math.PI / 2, "#f87171"); chair(-5.9, 0.6, -Math.PI / 2, "#3f2e21");
 
   // ---------- Music corner: Amp + Interactive Guitar ----------
   const amp = new THREE.Group();
-  const ampBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.5), std("#111111", { roughness: 0.6 }));
+  const ampBody = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.5), std("#1c1917", { roughness: 0.6 }));
   ampBody.position.y = 0.45; ampBody.castShadow = true; amp.add(ampBody);
   const grilleTex = canvasTex(128, 128, (g, w, h) => {
     g.fillStyle = "#d6c7a1"; g.fillRect(0, 0, w, h); g.fillStyle = "#8a7a55";
@@ -832,12 +1191,11 @@ function boot(renderer) {
   addObstacle(-7.6, 3.6, 0.7, 0.6);
 
   const guitar = new THREE.Group();
-  const gBodyMat = std("#b91c1c", { roughness: 0.25, metalness: 0.2 });
-  const b1 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 14), gBodyMat); b1.scale.set(1, 1.15, 0.22); b1.position.y = 0.3; guitar.add(b1);
-  const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 14), gBodyMat); b2.scale.set(1, 1.05, 0.26); b2.position.y = 0.62; guitar.add(b2);
-  const pick = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.02), std("#f8fafc")); pick.position.set(0.02, 0.42, 0.06); guitar.add(pick);
-  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.75, 0.035), std("#a16207", { roughness: 0.5 })); neck.position.y = 1.1; guitar.add(neck);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.2, 0.03), std("#78350f")); head.position.y = 1.56; guitar.add(head);
+  const gBodyMat = std("#991b1b", { roughness: 0.28, metalness: 0.18 });
+  const gB1 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 22), gBodyMat); gB1.rotation.x = Math.PI / 2; gB1.position.y = 0.4; guitar.add(gB1);
+  const gB2 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 20), gBodyMat); gB2.rotation.x = Math.PI / 2; gB2.position.y = 0.64; guitar.add(gB2);
+  const gNeck = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.68, 0.04), std("#d6b48a")); gNeck.position.y = 1.06; guitar.add(gNeck);
+  const gHead = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.15, 0.04), std("#1c1917")); gHead.position.y = 1.44; guitar.add(gHead);
   guitar.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   guitar.position.set(-6.6, 0.05, 4.2); guitar.rotation.x = -0.18; guitar.rotation.z = 0.05; scene.add(guitar);
   const gStand = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.015, 8, 20), deskLeg);
@@ -858,7 +1216,6 @@ function boot(renderer) {
     }
   }
 
-  // Subtle floating music notes near amp/rehearsal
   const noteSprites = [];
   function makeTextSprite(txt, color, size = 0.42) {
     const c = document.createElement("canvas"); c.width = 96; c.height = 96;
@@ -877,42 +1234,42 @@ function boot(renderer) {
     noteSprites.push({ sp, baseX: sp.position.x, baseZ: sp.position.z, phase: i * 1.5 });
   }
 
-  // ---------- Lounge: Interactive Sofa + Coffee Table + Interactive Espresso Bar ----------
-  const sofaMat = std("#7c4a32", { roughness: 0.85 });
+  // ---------- Lounge: Warm Cognac Leather Sofa + Timber Coffee Table + Espresso Bar ----------
+  const sofaMat = std("#8b4523", { roughness: 0.56 });
   const sofa = new THREE.Group();
   const sBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 0.95), sofaMat); sBase.position.y = 0.26; sBase.castShadow = true; sofa.add(sBase);
   const sBack = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.6, 0.25), sofaMat); sBack.position.set(0, 0.72, -0.36); sBack.castShadow = true; sofa.add(sBack);
   [-1.2, 1.2].forEach((x) => { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.95), sofaMat); arm.position.set(x, 0.62, 0); arm.castShadow = true; sofa.add(arm); });
-  ["#f59e0b", "#f472b6", "#5eead4"].forEach((c, i) => { const cu = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.14), std(c)); cu.position.set(-0.75 + i * 0.75, 0.66, -0.18); cu.rotation.x = -0.15; sofa.add(cu); });
+  ["#f59e0b", "#fef3c7", "#c2410c"].forEach((c, i) => { const cu = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.14), std(c, { roughness: 0.85 })); cu.position.set(-0.75 + i * 0.75, 0.66, -0.18); cu.rotation.x = -0.15; sofa.add(cu); });
   sofa.position.set(2.4, 0, 5.4); sofa.rotation.y = Math.PI; scene.add(sofa);
   addObstacle(2.4, 5.4, 1.4, 0.6);
 
   const coffee = new THREE.Group();
-  const cTop = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.06, 28), std("#e7d3b5", { roughness: 0.4 }));
+  const cTop = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.07, 28), std("#a96b38", { roughness: 0.48 }));
   cTop.position.y = 0.42; cTop.castShadow = true; coffee.add(cTop);
-  const cLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.2, 0.4, 16), deskLeg); cLeg.position.y = 0.2; coffee.add(cLeg);
-  for (let i = 0; i < 3; i++) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.07, 12), std("#ffffff")); cup.position.set(-0.2 + i * 0.2, 0.49, (i % 2) * 0.15 - 0.05); coffee.add(cup); }
+  const cLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.22, 0.4, 16), beamMat); cLeg.position.y = 0.2; coffee.add(cLeg);
+  for (let i = 0; i < 3; i++) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.07, 12), std("#fef3c7")); cup.position.set(-0.2 + i * 0.2, 0.49, (i % 2) * 0.15 - 0.05); coffee.add(cup); }
   coffee.position.set(2.4, 0, 4.0); scene.add(coffee);
   addObstacle(2.4, 4.0, 0.7, 0.7);
 
   const bar = new THREE.Group();
-  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 0.7), std("#3b2f2a", { roughness: 0.5 }));
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 0.7), beamLightMat);
   counter.position.y = 0.5; counter.castShadow = true; counter.receiveShadow = true; bar.add(counter);
-  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.06, 0.8), std("#f5efe6", { roughness: 0.3 }));
+  const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.07, 0.82), std("#d4a373", { roughness: 0.42 }));
   counterTop.position.y = 1.03; bar.add(counterTop);
   const machineGrp = new THREE.Group();
-  const machine = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.42, 0.4), std("#d4d4d8", { metalness: 0.8, roughness: 0.25 }));
+  const machine = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.42, 0.4), std("#d4d4d8", { metalness: 0.78, roughness: 0.25 }));
   machine.position.set(0, 0.21, 0); machine.castShadow = true; machineGrp.add(machine);
   const machineTop = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.36), std("#27272a")); machineTop.position.set(0, 0.46, 0); machineGrp.add(machineTop);
   machineGrp.position.set(-0.4, 1.06, 0);
   bar.add(machineGrp);
-  for (let i = 0; i < 3; i++) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.07, 12), std(["#ef4444", "#f8fafc", "#0ea5e9"][i])); cup.position.set(0.3 + i * 0.18, 1.1, 0.1); bar.add(cup); }
-  bar.position.set(6.7, 0, 1.2); bar.rotation.y = -Math.PI / 2; scene.add(bar);
-  addObstacle(6.7, 1.2, 0.55, 1.15);
+  for (let i = 0; i < 3; i++) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.04, 0.07, 12), std(["#ef4444", "#fef3c7", "#0ea5e9"][i])); cup.position.set(0.3 + i * 0.18, 1.1, 0.1); bar.add(cup); }
+  bar.position.set(6.8, 0, 1.2); bar.rotation.y = -Math.PI / 2; scene.add(bar);
+  addObstacle(6.8, 1.2, 0.55, 1.15);
 
-  [[5.7, 0.6], [5.7, 1.8]].forEach((p) => {
+  [[5.8, 0.6], [5.8, 1.8]].forEach((p) => {
     const st = new THREE.Group();
-    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.07, 18), std("#b45309")); seat.position.y = 0.72; seat.castShadow = true; st.add(seat);
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.07, 18), std("#9a4e1c")); seat.position.y = 0.72; seat.castShadow = true; st.add(seat);
     const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.7, 10), deskLeg); leg.position.y = 0.35; st.add(leg);
     st.position.set(p[0], 0, p[1]); scene.add(st);
   });
@@ -923,29 +1280,29 @@ function boot(renderer) {
     for (let i = 0; i < 14; i++) {
       const m = new THREE.Mesh(
         new THREE.SphereGeometry(0.07 + Math.random() * 0.06, 10, 8),
-        new THREE.MeshBasicMaterial({ color: "#f8fafc", transparent: true, opacity: 0.65, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: "#fffbeb", transparent: true, opacity: 0.65, depthWrite: false })
       );
-      m.position.set(6.65 + (Math.random() - 0.5) * 0.2, 1.55, 1.55 + (Math.random() - 0.5) * 0.2);
+      m.position.set(6.75 + (Math.random() - 0.5) * 0.2, 1.55, 1.55 + (Math.random() - 0.5) * 0.2);
       scene.add(m);
       steamPuffs.push({ mesh: m, age: -i * 0.11, vx: (Math.random() - 0.5) * 0.15, vz: (Math.random() - 0.5) * 0.15 });
     }
   }
 
   // Plants
-  plant(-8.6, -6.6, 1.3); plant(8.6, -6.6, 1.2); plant(8.7, 6.4, 1.4); plant(-8.7, 6.3, 1.1);
+  plant(-8.6, -6.6, 1.3); plant(8.6, -6.6, 1.15); plant(8.7, 6.4, 1.4); plant(-8.7, 6.3, 1.1);
   plant(-2.2, 6.4, 0.9); plant(0.4, -6.6, 0.9); plant(-4.0, -0.2, 0.8);
 
-  // ---------- Kids Atelier (separated corner) ----------
-  const partMat = std("#fde68a", { roughness: 0.8 });
+  // ---------- Kids Atelier (separated warm pine corner) ----------
+  const partMat = std("#d9a566", { roughness: 0.78 });
   box(0.12, 1.0, 4.4, partMat, -4.3, 0.5, -3.0);
   box(4.6, 1.0, 0.12, partMat, -6.6, 0.5, -0.8);
   addObstacle(-4.3, -3.0, 0.2, 2.2);
   addObstacle(-6.6, -0.8, 2.3, 0.2);
 
   const kidsTable = new THREE.Group();
-  const kt = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.07, 28), std("#fef3c7", { roughness: 0.5 }));
+  const kt = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.07, 28), std("#f5d7a8", { roughness: 0.55 }));
   kt.position.y = 0.52; kt.castShadow = true; kidsTable.add(kt);
-  const kl = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.5, 12), std("#f9a8d4")); kl.position.y = 0.25; kidsTable.add(kl);
+  const kl = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.5, 12), std("#e09f7d")); kl.position.y = 0.25; kidsTable.add(kl);
   kidsTable.position.set(-6.6, 0, -3.2); scene.add(kidsTable);
   addObstacle(-6.6, -3.2, 0.95, 0.95);
   const blockCols = ["#ef4444", "#3b82f6", "#22c55e", "#facc15", "#a855f7", "#fb923c"];
@@ -953,13 +1310,13 @@ function boot(renderer) {
     const blk = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.26), std(blockCols[b[3]], { roughness: 0.5 }));
     blk.position.set(b[0], b[2], b[1]); blk.rotation.y = b[3] * 0.4; blk.castShadow = true; scene.add(blk);
   });
-  const arch = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.06, 10, 30, Math.PI), std("#60a5fa"));
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.06, 10, 30, Math.PI), std("#f59e0b"));
   arch.position.set(-4.3, 1.0, -1.4); arch.rotation.y = Math.PI / 2; scene.add(arch);
 
-  // ---------- Lights & Wall Sconces ----------
-  const hemi = new THREE.HemisphereLight("#8ea4d8", "#6b4a2e", 0.4);
+  // ---------- Lights & Chalet Wall Lanterns ----------
+  const hemi = new THREE.HemisphereLight("#b8c4e0", "#6b3e1f", 0.45);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight("#9fb4ff", 0.65);
+  const sun = new THREE.DirectionalLight("#ffd9b3", 0.72);
   sun.position.set(6, 12, 7);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -967,44 +1324,43 @@ function boot(renderer) {
   sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.02;
   scene.add(sun);
 
-  const warmLounge = new THREE.PointLight("#ffb86b", 24, 10, 1.6); warmLounge.position.set(2.6, 2.7, 3.6); scene.add(warmLounge);
-  const warmDesk = new THREE.PointLight("#ffd7a8", 16, 9, 1.6); warmDesk.position.set(-1.2, 2.8, -2.4); scene.add(warmDesk);
-  const warmKids = new THREE.PointLight("#ffe4f1", 10, 7, 1.6); warmKids.position.set(-6.6, 2.4, -2.8); scene.add(warmKids);
-  const cyanAccent = new THREE.PointLight("#22d3ee", 18, 9, 1.6); cyanAccent.position.set(4.6, 2.4, -5.4); scene.add(cyanAccent);
-  const musicWarm = new THREE.PointLight("#fb7185", 11, 8, 1.6); musicWarm.position.set(-6.2, 2.4, 2.6); scene.add(musicWarm);
+  const warmLounge = new THREE.PointLight("#ffb35c", 20, 11, 1.6); warmLounge.position.set(2.6, 2.7, 4.2); scene.add(warmLounge);
+  const warmDesk = new THREE.PointLight("#ffd29d", 17, 10, 1.6); warmDesk.position.set(-1.2, 2.8, -2.4); scene.add(warmDesk);
+  const warmKids = new THREE.PointLight("#ffe4c4", 12, 8, 1.6); warmKids.position.set(-6.6, 2.4, -2.8); scene.add(warmKids);
+  const cyanAccent = new THREE.PointLight("#22d3ee", 14, 9, 1.6); cyanAccent.position.set(4.5, 2.4, -5.4); scene.add(cyanAccent);
+  const musicWarm = new THREE.PointLight("#fb923c", 13, 8, 1.6); musicWarm.position.set(-6.2, 2.4, 2.6); scene.add(musicWarm);
   autoLampLights.push(warmLounge, warmDesk, warmKids, musicWarm);
 
-  // Warm wall sconces (no floating mid-air pendants to ever occlude camera)
-  [-7.9, -0.9, 7.6].forEach((x) => {
-    const sconce = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.26, 12), std("#1f2937"));
-    sconce.position.set(x, 2.55, BW + 0.2); scene.add(sconce);
-    const gMat = new THREE.MeshStandardMaterial({ color: "#ffedd5", emissive: "#fb923c", emissiveIntensity: 1.4 });
+  // Chalet wrought-iron & amber glass wall lanterns
+  [-8.0, -1.0, 9.05].forEach((x) => {
+    const sconce = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.28, 8), std("#241b16"));
+    sconce.position.set(x, 2.55, BW + 0.22); scene.add(sconce);
+    const gMat = new THREE.MeshStandardMaterial({ color: "#ffedd5", emissive: "#f59e0b", emissiveIntensity: 1.5 });
     autoLampBulbs.push(gMat);
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), gMat);
-    glow.position.set(x, 2.69, BW + 0.24); scene.add(glow);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), gMat);
+    glow.position.set(x, 2.69, BW + 0.26); scene.add(glow);
   });
-  // Left wall warm sconces
   [-3.8, 0.4, 4.4].forEach((z) => {
-    const sconce = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.26, 12), std("#1f2937"));
-    sconce.position.set(-9.3, 2.2, z); scene.add(sconce);
-    const gMat = new THREE.MeshStandardMaterial({ color: "#ffedd5", emissive: "#fb923c", emissiveIntensity: 1.4 });
+    const sconce = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.28, 8), std("#241b16"));
+    sconce.position.set(-9.28, 2.2, z); scene.add(sconce);
+    const gMat = new THREE.MeshStandardMaterial({ color: "#ffedd5", emissive: "#f59e0b", emissiveIntensity: 1.5 });
     autoLampBulbs.push(gMat);
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), gMat);
-    glow.position.set(-9.24, 2.34, z); scene.add(glow);
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), gMat);
+    glow.position.set(-9.22, 2.34, z); scene.add(glow);
   });
 
   // Dynamic lighting presets (Matin / Coucher / Nuit)
   const LIGHT_PRESETS = {
-    matin:  { bg:"#cbe6fa", hemiCol:"#e0f2fe", hemiI:1.05, sunCol:"#fff7e6", sunI:2.55, sunPos:[9, 13, 8], lamps:0.12, bulbEm:0.15, cyanI:7, starsOp:0.0, exp:1.08 },
-    sunset: { bg:"#26162c", hemiCol:"#fda4af", hemiI:0.55, sunCol:"#fb923c", sunI:1.65, sunPos:[-10, 6.5, 9], lamps:0.85, bulbEm:1.35, cyanI:14, starsOp:0.42, exp:1.04 },
-    nuit:   { bg:"#070b18", hemiCol:"#8ea4d8", hemiI:0.36, sunCol:"#9fb4ff", sunI:0.58, sunPos:[6, 12, 7], lamps:1.0, bulbEm:1.6, cyanI:20, starsOp:0.95, exp:1.02 }
+    matin:  { bg:"#cbe6fa", hemiCol:"#fef3c7", hemiI:1.05, sunCol:"#fff7e6", sunI:2.45, sunPos:[9, 13, 8], lamps:0.18, bulbEm:0.25, cyanI:7, starsOp:0.0, exp:1.08 },
+    sunset: { bg:"#26162c", hemiCol:"#fdba74", hemiI:0.58, sunCol:"#fb923c", sunI:1.65, sunPos:[-10, 6.5, 9], lamps:0.88, bulbEm:1.4, cyanI:12, starsOp:0.42, exp:1.05 },
+    nuit:   { bg:"#0e0a09", hemiCol:"#9fb4e0", hemiI:0.42, sunCol:"#cbd5ff", sunI:0.62, sunPos:[6, 12, 7], lamps:1.0, bulbEm:1.65, cyanI:15, starsOp:0.95, exp:1.06 }
   };
   let lightMode = "nuit";
-  const curBg = new THREE.Color("#070b18");
-  const curHemi = new THREE.Color("#8ea4d8");
-  const curSun = new THREE.Color("#9fb4ff");
+  const curBg = new THREE.Color("#0e0a09");
+  const curHemi = new THREE.Color("#9fb4e0");
+  const curSun = new THREE.Color("#cbd5ff");
   scene.background = curBg;
-  scene.fog = new THREE.Fog("#070b18", 55, 115);
+  scene.fog = new THREE.Fog("#0e0a09", 55, 115);
 
   function setLightMode(m) {
     lightMode = m;
@@ -1026,7 +1382,7 @@ function boot(renderer) {
   const interactiveMeshes = new Map();
   const hoverRing = new THREE.Mesh(
     new THREE.RingGeometry(0.45, 0.56, 36),
-    new THREE.MeshBasicMaterial({ color: "#22d3ee", transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+    new THREE.MeshBasicMaterial({ color: "#f59e0b", transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
   );
   hoverRing.rotation.x = -Math.PI / 2;
   hoverRing.position.y = 0.06;
@@ -1042,10 +1398,12 @@ function boot(renderer) {
     interactiveMeshes.set(id, { obj, ringPos });
   }
   registerInteractive(guitar, "guitar", [-6.6, 4.2]);
-  registerInteractive(machineGrp, "coffee", [6.7, 1.55]);
-  registerInteractive(radarScreen, "radar", [4.6, -6.9]);
+  registerInteractive(machineGrp, "coffee", [6.8, 1.55]);
+  registerInteractive(radarScreen, "radar", [4.5, -6.9]);
   registerInteractive(glass, "window", [-4.1, -6.9]);
   registerInteractive(sofa, "sofa", [2.4, 5.4]);
+  registerInteractive(fireplaceGrp, "fireplace", [2.4, 1.1]);
+  registerInteractive(missionBoardGrp, "missions", [7.9, -6.9]);
 
   // ---------- Avatar Portrait + Name Medallion Sprite ----------
   function makeBotMedallion(m) {
@@ -1367,6 +1725,7 @@ function boot(renderer) {
   player.root.position.set(player.x, 0, player.z);
   scene.add(player.root);
 
+
   function collides(nx, nz) {
     if (nx < -8.6 || nx > 8.6 || nz < -6.4 || nz > 6.4) return true;
     const R = 0.34;
@@ -1397,12 +1756,13 @@ function boot(renderer) {
     updateSitBtn();
   }
 
-  // ---------- Camera Modes ----------
+  // ---------- Camera Modes & Recenter ----------
   let camMode = "free"; // "free" | "follow" | "tour" | "pov"
   let povBot = null;
   let fly = null;
   let tourT = 0;
-  const TOUR_STOPS = ZONES.slice(1); // the 5 themed zones
+  let lastPx = player.x, lastPz = player.z;
+  const TOUR_STOPS = ZONES.slice(1);
 
   function flyTo(pos, target) {
     fly = { p0: camera.position.clone(), t0: controls.target.clone(), p1: new THREE.Vector3(pos[0], pos[1], pos[2]), t1: new THREE.Vector3(target[0], target[1], target[2]), k: 0 };
@@ -1414,13 +1774,14 @@ function boot(renderer) {
     camMode = mode;
     povBot = mode === "pov" ? botForPov : null;
     controls.enabled = mode !== "pov";
+    lastPx = player.x; lastPz = player.z;
     document.querySelectorAll("#camRow button[data-cam]").forEach((b) => b.classList.toggle("on", b.dataset.cam === mode));
     if (mode === "tour") {
       modeBadge.textContent = "🎬 Visite guidée · touche l'écran pour reprendre";
       modeBadge.classList.add("show");
       btnExitPov.classList.remove("show");
     } else if (mode === "follow") {
-      modeBadge.textContent = "💎 Suivi de ton avatar";
+      modeBadge.textContent = "💎 Suivi libre de ton avatar (rotation & zoom actifs)";
       modeBadge.classList.add("show");
       btnExitPov.classList.remove("show");
     } else if (mode === "pov" && povBot) {
@@ -1432,26 +1793,149 @@ function boot(renderer) {
       btnExitPov.classList.remove("show");
     }
   }
-  btnExitPov.addEventListener("click", () => {
+  function recenterView() {
     setCamMode("free");
     flyTo(fitForAspect(ZONES[0].pos, ZONES[0].target), ZONES[0].target);
-  });
+    document.querySelectorAll("#zonesRow button").forEach((x) => x.classList.toggle("on", x.dataset.zone === "all"));
+  }
+  btnExitPov.addEventListener("click", recenterView);
+  document.getElementById("btnRecenter").addEventListener("click", recenterView);
 
-  // ---------- UI Wiring ----------
+  // ---------- UI Drawers Wiring ----------
   const drawer = document.getElementById("drawer");
   const listEl = document.getElementById("list");
-  document.getElementById("btnDrawer").addEventListener("click", () => {
-    listEl.classList.remove("open");
-    drawer.classList.toggle("open");
-    document.getElementById("btnDrawer").classList.toggle("on", drawer.classList.contains("open"));
-    document.getElementById("btnList").classList.remove("on");
+  const missionsPanel = document.getElementById("missionsPanel");
+  const mBadge = document.getElementById("mBadge");
+
+  function closeAllDrawers(except) {
+    [
+      [drawer, "btnDrawer"],
+      [listEl, "btnList"],
+      [missionsPanel, "btnMissions"]
+    ].forEach(([el, btnId]) => {
+      if (el !== except) {
+        el.classList.remove("open");
+        document.getElementById(btnId).classList.remove("on");
+      }
+    });
+  }
+  function toggleDrawer(el, btnId) {
+    const willOpen = !el.classList.contains("open");
+    closeAllDrawers(willOpen ? el : null);
+    el.classList.toggle("open", willOpen);
+    document.getElementById(btnId).classList.toggle("on", willOpen);
+  }
+  document.getElementById("btnDrawer").addEventListener("click", () => toggleDrawer(drawer, "btnDrawer"));
+  document.getElementById("btnList").addEventListener("click", () => toggleDrawer(listEl, "btnList"));
+  document.getElementById("btnMissions").addEventListener("click", () => toggleDrawer(missionsPanel, "btnMissions"));
+  document.getElementById("mClose").addEventListener("click", () => closeAllDrawers(null));
+
+  // ---------- Missions Board & Panel ----------
+  const mTarget = document.getElementById("mTarget");
+  const mInput = document.getElementById("mInput");
+  const mList = document.getElementById("mList");
+
+  const optAll = document.createElement("option");
+  optAll.value = "Toute l'équipe"; optAll.textContent = "👥 Toute l'équipe";
+  mTarget.appendChild(optAll);
+  TEAM.forEach((m) => {
+    const o = document.createElement("option");
+    o.value = m.name; o.textContent = m.name + " · " + m.role;
+    mTarget.appendChild(o);
   });
-  document.getElementById("btnList").addEventListener("click", () => {
-    drawer.classList.remove("open");
-    listEl.classList.toggle("open");
-    document.getElementById("btnList").classList.toggle("on", listEl.classList.contains("open"));
-    document.getElementById("btnDrawer").classList.remove("on");
+
+  function copyMissionText(who, text) {
+    const prompt = "@" + who + " — " + text;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(prompt).then(() => {
+        showSystemToast("📋 Copié pour le chat de <strong>" + who + "</strong> !");
+      }).catch(() => fallbackCopy(prompt, who));
+    } else {
+      fallbackCopy(prompt, who);
+    }
+  }
+  function fallbackCopy(str, who) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = str; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showSystemToast("📋 Copié pour le chat de <strong>" + who + "</strong> !");
+    } catch (e) {
+      showSystemToast("Mission prête : " + str);
+    }
+  }
+
+  function renderMissions() {
+    const openCnt = missions.filter((m) => !m.done).length;
+    mBadge.textContent = String(openCnt);
+    mBadge.classList.toggle("show", openCnt > 0);
+    drawMissionBoard();
+
+    mList.innerHTML = "";
+    if (missions.length === 0) {
+      const em = document.createElement("div");
+      em.className = "m-empty";
+      em.textContent = "Aucune mission épinglée pour l'instant. Écris une tâche ci-dessus et copie-la en 1 tap pour notre chat !";
+      mList.appendChild(em);
+      return;
+    }
+    missions.forEach((item) => {
+      const cardEl = document.createElement("div");
+      cardEl.className = "m-item" + (item.done ? " done" : "");
+      const top = document.createElement("div");
+      top.className = "m-item-top";
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = !!item.done;
+      cb.addEventListener("change", () => {
+        item.done = cb.checked; saveMissions(); renderMissions();
+      });
+      const body = document.createElement("div");
+      body.className = "m-item-body";
+      const who = document.createElement("div"); who.className = "m-who"; who.textContent = "@" + item.who;
+      const txt = document.createElement("div"); txt.className = "m-txt"; txt.textContent = item.text;
+      body.appendChild(who); body.appendChild(txt);
+      top.appendChild(cb); top.appendChild(body);
+
+      const act = document.createElement("div"); act.className = "m-item-act";
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button"; copyBtn.className = "btn sm"; copyBtn.textContent = "📋 Copier pour son chat";
+      copyBtn.addEventListener("click", () => copyMissionText(item.who, item.text));
+      const delBtn = document.createElement("button");
+      delBtn.type = "button"; delBtn.className = "m-del"; delBtn.textContent = "×";
+      delBtn.setAttribute("aria-label", "Supprimer");
+      delBtn.addEventListener("click", () => {
+        missions = missions.filter((x) => x.id !== item.id);
+        saveMissions(); renderMissions();
+      });
+      act.appendChild(copyBtn); act.appendChild(delBtn);
+      cardEl.appendChild(top); cardEl.appendChild(act);
+      mList.appendChild(cardEl);
+    });
+  }
+
+  function addMission() {
+    const text = mInput.value.trim();
+    if (!text) return;
+    missions.unshift({ id: Date.now() + "_" + Math.random().toString(36).slice(2, 6), who: mTarget.value, text, done: false });
+    mInput.value = "";
+    saveMissions();
+    renderMissions();
+    showSystemToast("📌 Mission épinglée pour <strong>" + mTarget.value + "</strong> !");
+  }
+  document.getElementById("mAddBtn").addEventListener("click", addMission);
+  mInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); addMission(); }
   });
+  function openMissionsFor(memberName) {
+    closeAllDrawers(missionsPanel);
+    missionsPanel.classList.add("open");
+    document.getElementById("btnMissions").classList.add("on");
+    if (memberName) mTarget.value = memberName;
+    setTimeout(() => mInput.focus(), 60);
+  }
+  renderMissions();
 
   // Zones pills
   const zonesRow = document.getElementById("zonesRow");
@@ -1460,42 +1944,47 @@ function boot(renderer) {
     b.type = "button"; b.className = "btn sm" + (z.id === "all" ? " on" : ""); b.textContent = z.label; b.dataset.zone = z.id;
     b.addEventListener("click", () => {
       setCamMode("free");
+      document.querySelectorAll("#zonesRow button").forEach((x) => x.classList.toggle("on", x === b));
       flyTo(fitForAspect(z.pos, z.target), z.target);
-      zonesRow.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.zone === z.id));
-      closeCard();
-      drawer.classList.remove("open");
-      document.getElementById("btnDrawer").classList.remove("on");
     });
     zonesRow.appendChild(b);
   });
 
-  // Weather / light pills
+  // Weather & Lighting
   document.querySelectorAll("#weatherRow button[data-light]").forEach((b) => {
     b.addEventListener("click", () => setLightMode(b.dataset.light));
   });
   document.getElementById("btnRain").addEventListener("click", () => setRain(!rainEnabled));
 
-  // Camera pills
+  // Camera modes
   document.querySelectorAll("#camRow button[data-cam]").forEach((b) => {
     b.addEventListener("click", () => {
-      setCamMode(b.dataset.cam);
-      if (b.dataset.cam === "free") fly = null;
-      drawer.classList.remove("open");
-      document.getElementById("btnDrawer").classList.remove("on");
+      const m = b.dataset.cam;
+      setCamMode(m);
+      if (m === "follow") {
+        flyTo([player.x + 5.2, 5.2, player.z + 6.4], [player.x, 1.1, player.z]);
+      }
     });
   });
 
-  // Audio controls (OFF by default)
+  // Audio controls (OFF by default, 100% synchronous iOS unlock in click handler)
   function syncSoundUI() {
     const on = audio.enabled;
     const b1 = document.getElementById("btnSound");
     const b2 = document.getElementById("btnSoundDrawer");
-    b1.textContent = on ? "🔊 432 Hz" : "🔇 Son";
+    b1.innerHTML = on ? '🔊<span class="lbl-full"> 432 Hz</span>' : '🔇<span class="lbl-full"> Son</span>';
     b1.classList.toggle("on", on);
     b2.textContent = on ? "🔊 Actif" : "🔇 Coupé";
     b2.classList.toggle("on", on);
   }
-  const toggleSound = () => { audio.setEnabled(!audio.enabled); syncSoundUI(); };
+  const toggleSound = () => {
+    const next = !audio.enabled;
+    audio.setEnabled(next);
+    syncSoundUI();
+    if (next) {
+      showSystemToast("🔊 <strong>Son 432 Hz activé</strong> · Vérifie que le mode silencieux sur le côté de l'iPhone est coupé");
+    }
+  };
   document.getElementById("btnSound").addEventListener("click", toggleSound);
   document.getElementById("btnSoundDrawer").addEventListener("click", toggleSound);
   document.getElementById("volSlider").addEventListener("input", (e) => audio.setVolume(Number(e.target.value) / 100));
@@ -1508,8 +1997,7 @@ function boot(renderer) {
     const imgSrc = AVATARS[m.id] || "";
     b.innerHTML = '<img src="' + imgSrc + '" style="border-color:' + m.accent + '" alt="' + m.name + '"><span>' + m.name + "<small>" + m.role + "</small></span>";
     b.addEventListener("click", () => {
-      listEl.classList.remove("open");
-      document.getElementById("btnList").classList.remove("on");
+      closeAllDrawers(null);
       selectBot(m.id);
     });
     listEl.appendChild(b);
@@ -1554,10 +2042,17 @@ function boot(renderer) {
     document.getElementById("cardMeta").textContent = m.zoneLabel + " · " + m.activity;
     document.getElementById("cardQuote").textContent = "« " + m.quote + " »";
     cardFoot.innerHTML = "";
+
     const povBtn = document.createElement("button");
     povBtn.type = "button"; povBtn.className = "btn sm"; povBtn.textContent = "👁️ Dans ses yeux";
     povBtn.addEventListener("click", () => { setCamMode("pov", b); closeCard(); });
     cardFoot.appendChild(povBtn);
+
+    const misBtn = document.createElement("button");
+    misBtn.type = "button"; misBtn.className = "btn sm on"; misBtn.textContent = "📋 Confier une mission";
+    misBtn.addEventListener("click", () => { closeCard(); openMissionsFor(m.name); });
+    cardFoot.appendChild(misBtn);
+
     card.classList.add("open");
 
     const p = b.root.position;
@@ -1574,7 +2069,7 @@ function boot(renderer) {
       openObjectCard("🎸", "Guitare · 432 Hz", "Accordage naturel La4 = 432 Hz", "Pôle Musique & Festival", "Accord Am9 synthétisé en Web Audio à 432 Hz. Touche à nouveau pour rejouer l'arpège !");
     } else if (id === "coffee") {
       spawnSteam();
-      openObjectCard("☕", "Machine à café", "Bar du Lounge", "Pause conviviale", "Un espresso tout chaud vient de couler ! Carmen veille au grain.");
+      openObjectCard("☕", "Machine à café", "Bar du Chalet", "Pause conviviale", "Un espresso tout chaud vient de couler ! Carmen veille au grain.");
     } else if (id === "radar") {
       radarMode = (radarMode + 1) % 3;
       drawRadar(elapsed);
@@ -1582,13 +2077,21 @@ function boot(renderer) {
       openObjectCard("📡", "Écran Sonar 85", RADAR_TITLES[radarMode], "Vue " + (radarMode + 1) + " / 3", "Touche encore l'écran mural pour basculer entre les 3 tableaux de bord animés.");
     } else if (id === "window") {
       flyTo([-4.1, 2.15, -3.5], [-4.1, 2.1, -7.5]);
-      openObjectCard("✨", "Amas des Pléiades", "Baie vitrée panoramique", "Constellation du Taureau · M45", "Sept sœurs bleutées qui veillent sur l'open space… un clin d'œil au coin écriture de Maïa.");
+      openObjectCard("✨", "Amas des Pléiades", "Baie vitrée en bois massif", "Constellation du Taureau · M45", "Sept sœurs bleutées qui veillent sur le chalet… un clin d'œil au coin écriture de Maïa.");
     } else if (id === "sofa") {
       sitOnSofa();
       const b = document.createElement("button");
       b.type = "button"; b.className = "btn sm"; b.textContent = "🚶 Se lever";
       b.addEventListener("click", () => { standUp(); closeCard(); });
-      openObjectCard("🛋️", "Canapé du Salon", "Pause détente", "Salon Création & Philo", "Tu es bien installé au salon. Bouge le joystick ou les touches pour te relever !", b);
+      openObjectCard("🛋️", "Canapé face au feu", "Pause détente", "Salon & Cheminée", "Tu es bien installé devant la cheminée. Bouge le joystick ou les touches pour te relever !", b);
+    } else if (id === "fireplace") {
+      fireBoost = 1.0;
+      audio.playFireStoke();
+      showSystemToast("🔥 <strong>Feu attisé !</strong> Les bûches crépitent dans le chalet.");
+      openObjectCard("🔥", "Cheminée en pierre", "Foyer ouvert du chalet", "Salon & Détente", "Tu viens d'attiser les flammes ! Active le bouton Son pour entendre le crépitement doux avec la boucle 432 Hz.");
+    } else if (id === "missions") {
+      closeCard();
+      openMissionsFor("Toute l'équipe");
     }
   }
 
@@ -1596,21 +2099,28 @@ function boot(renderer) {
   const btnSit = document.getElementById("btnSit");
   function updateSitBtn() {
     const nearSofa = Math.hypot(player.x - 2.4, player.z - 4.7) < 2.1;
-    btnSit.classList.toggle("show", nearSofa || player.seated);
+    btnSit.classList.toggle("show", (nearSofa || player.seated) && camMode !== "pov");
     btnSit.textContent = player.seated ? "🚶 Se lever" : "🛋️ S'asseoir";
   }
   btnSit.addEventListener("click", () => { if (player.seated) standUp(); else sitOnSofa(); });
 
-  // Proximity greeting toast
+  // Toast helper (greetings + system messages)
   const toastEl = document.getElementById("toast");
   const toastImg = document.getElementById("toastImg");
   const toastTxt = document.getElementById("toastTxt");
   let toastUntil = 0;
   function showToast(m) {
     toastImg.src = AVATARS[m.id] || "";
+    toastImg.classList.add("show");
     toastTxt.innerHTML = "<strong>" + m.name + "</strong> : " + m.chatter[0];
     toastEl.classList.add("show");
     toastUntil = elapsed + 3.4;
+  }
+  function showSystemToast(html) {
+    toastImg.classList.remove("show");
+    toastTxt.innerHTML = html;
+    toastEl.classList.add("show");
+    toastUntil = elapsed + 4.2;
   }
 
   // ---------- Pointer / Tap / Hover ----------
@@ -1641,16 +2151,16 @@ function boot(renderer) {
         hoverRing.material.opacity = 0;
       }
     } else {
-      renderer.domElement.style.cursor = "default";
+      renderer.domElement.style.cursor = "grab";
       hoverRing.material.opacity = 0;
     }
   });
   renderer.domElement.addEventListener("pointerup", (e) => {
     if (!downInfo || downInfo.id !== e.pointerId) return;
-    const moved = Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y);
-    const dt = performance.now() - downInfo.t;
+    const dist = Math.hypot(e.clientX - downInfo.x, e.clientY - downInfo.y);
+    const dur = performance.now() - downInfo.t;
     downInfo = null;
-    if (moved > 10 || dt > 600) return;
+    if (dist > 14 || dur > 420) return;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -1662,18 +2172,14 @@ function boot(renderer) {
       else if (ud.interactId) handleInteractive(ud.interactId);
     } else {
       closeCard();
-      drawer.classList.remove("open"); listEl.classList.remove("open");
-      document.getElementById("btnDrawer").classList.remove("on");
-      document.getElementById("btnList").classList.remove("on");
     }
   });
-  renderer.domElement.addEventListener("wheel", () => { if (camMode === "tour") setCamMode("free"); }, { passive: true });
 
-  // ---------- Touch Joystick & Keyboard (controls Player Avatar) ----------
+  // ---------- Virtual Joystick + Keyboard Controls ----------
   const joyWrap = document.getElementById("joyWrap");
   const joyKnob = document.getElementById("joyKnob");
   const joy = { active: false, id: null, x: 0, y: 0 };
-  const MAX_R = 32;
+  const MAX_R = 28;
   function updateJoy(clientX, clientY) {
     const r = joyWrap.getBoundingClientRect();
     const dx = clientX - (r.left + r.width / 2);
@@ -1705,9 +2211,10 @@ function boot(renderer) {
   const keys = { up: false, down: false, left: false, right: false };
   const kMap = { ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right", w:"up", z:"up", s:"down", a:"left", q:"left", d:"right" };
   window.addEventListener("keydown", (e) => {
+    if (document.activeElement && (document.activeElement.tagName === "TEXTAREA" || document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT")) return;
     const k = kMap[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (k) { keys[k] = true; if (camMode === "tour") setCamMode("follow"); e.preventDefault(); }
-    if (e.key === "Escape") closeCard();
+    if (e.key === "Escape") { closeCard(); closeAllDrawers(null); }
   });
   window.addEventListener("keyup", (e) => {
     const k = kMap[e.key.length === 1 ? e.key.toLowerCase() : e.key];
@@ -1718,6 +2225,12 @@ function boot(renderer) {
     fitFov();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
+
+  // Reusable vectors for camera-aligned movement
+  const _camFwd = new THREE.Vector3();
+  const _camRight = new THREE.Vector3();
+  const _up = new THREE.Vector3(0, 1, 0);
+  const _move = new THREE.Vector3();
 
   // ---------- Main Animation Loop ----------
   const clock = new THREE.Clock();
@@ -1740,15 +2253,34 @@ function boot(renderer) {
     sun.color.copy(curSun);
     sun.intensity += (lp.sunI - sun.intensity) * dt * 3.2;
     sun.position.lerp(new THREE.Vector3(lp.sunPos[0], lp.sunPos[1], lp.sunPos[2]), dt * 2.5);
-    warmLounge.intensity += (24 * lp.lamps - warmLounge.intensity) * dt * 3.2;
-    warmDesk.intensity += (16 * lp.lamps - warmDesk.intensity) * dt * 3.2;
-    warmKids.intensity += (10 * lp.lamps - warmKids.intensity) * dt * 3.2;
-    musicWarm.intensity += (11 * lp.lamps - musicWarm.intensity) * dt * 3.2;
+    warmLounge.intensity += (20 * lp.lamps - warmLounge.intensity) * dt * 3.2;
+    warmDesk.intensity += (17 * lp.lamps - warmDesk.intensity) * dt * 3.2;
+    warmKids.intensity += (12 * lp.lamps - warmKids.intensity) * dt * 3.2;
+    musicWarm.intensity += (13 * lp.lamps - musicWarm.intensity) * dt * 3.2;
     cyanAccent.intensity += (lp.cyanI - cyanAccent.intensity) * dt * 3.2;
     autoLampBulbs.forEach((bm) => { bm.emissiveIntensity += (lp.bulbEm - bm.emissiveIntensity) * dt * 3.2; });
     renderer.toneMappingExposure += (lp.exp - renderer.toneMappingExposure) * dt * 3.0;
     starMat.opacity = lp.starsOp * (0.72 + 0.28 * Math.sin(t * 2.1));
     pleiadGlow.material.opacity = lp.starsOp * (0.12 + 0.07 * Math.sin(t * 1.4));
+
+    // Fireplace flames, sparks & flickering PointLight
+    if (fireBoost > 0) fireBoost = Math.max(0, fireBoost - dt * 0.22);
+    const boostMul = 1 + fireBoost * 0.55;
+    flames.forEach((f) => {
+      const flick = Math.sin(t * f.sp + f.ph) * 0.16 + Math.cos(t * (f.sp * 1.7) + f.ph) * 0.1;
+      const sy = (0.88 + flick) * boostMul;
+      const sx = (0.94 - flick * 0.35) * (1 + fireBoost * 0.18);
+      f.mesh.scale.set(sx, sy, sx);
+      f.mesh.position.x = f.baseX + Math.sin(t * (f.sp * 0.8) + f.ph) * 0.03;
+      f.mesh.position.y = f.baseY + (sy - 1) * 0.16;
+    });
+    sparks.forEach((s) => {
+      const cy = ((t * (0.65 + fireBoost * 0.6) + s.phase) % 1.0);
+      s.mesh.position.set(s.rx + Math.sin(t * 3 + s.phase * 4) * 0.06, 0.28 + cy * (0.82 + fireBoost * 0.25), 0.08 + s.rz);
+      s.mesh.material.opacity = Math.sin(cy * Math.PI) * (0.85 + fireBoost * 0.15);
+    });
+    emberMat.emissiveIntensity = (1.9 + Math.sin(t * 5.2) * 0.35) * boostMul;
+    fireLight.intensity = (24 + Math.sin(t * 11.3) * 3.5 + Math.cos(t * 17.1) * 2.2) * boostMul * (0.55 + lp.lamps * 0.55);
 
     // Rain animation
     if (rainEnabled) {
@@ -1792,23 +2324,25 @@ function boot(renderer) {
       n.sp.material.opacity = Math.sin((cy / 2.4) * Math.PI) * 0.75;
     });
 
-    // 3. Player Avatar movement & Sims Plumbob
+    // 3. Camera-aligned Player Avatar movement (UP on joystick ALWAYS moves forward on screen)
     let ix = joy.x + (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
     let iy = joy.y + (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
     const mag = Math.hypot(ix, iy);
-    if (mag > 0.12) {
+    if (mag > 0.10) {
       if (player.seated) standUp();
       if (mag > 1) { ix /= mag; iy /= mag; }
-      const fwd = new THREE.Vector3().subVectors(controls.target, camera.position);
-      fwd.y = 0; if (fwd.lengthSq() < 0.001) fwd.set(0, 0, -1); fwd.normalize();
-      const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
-      const move = new THREE.Vector3().addScaledVector(right, ix).addScaledVector(fwd, -iy);
-      const step = 3.4 * dt * Math.min(1, mag);
-      const nx = player.x + move.x * step;
-      const nz = player.z + move.z * step;
+      camera.getWorldDirection(_camFwd);
+      _camFwd.y = 0;
+      if (_camFwd.lengthSq() < 0.0001) _camFwd.set(0, 0, -1);
+      _camFwd.normalize();
+      _camRight.crossVectors(_camFwd, _up).normalize();
+      _move.set(0, 0, 0).addScaledVector(_camRight, ix).addScaledVector(_camFwd, -iy);
+      const step = 3.5 * dt * Math.min(1, mag);
+      const nx = player.x + _move.x * step;
+      const nz = player.z + _move.z * step;
       if (!collides(nx, player.z)) player.x = nx;
       if (!collides(player.x, nz)) player.z = nz;
-      const targetRot = Math.atan2(move.x, move.z);
+      const targetRot = Math.atan2(_move.x, _move.z);
       let d = targetRot - player.rot;
       d = Math.atan2(Math.sin(d), Math.cos(d));
       player.rot += d * Math.min(1, dt * 10);
@@ -1843,7 +2377,6 @@ function boot(renderer) {
       const ph = b.phase;
       const beh = b.m.behavior;
       if (beh === "patrol") {
-        // Lucifer real security patrol
         const wp = PATROL[patrolIdx];
         const dx = wp[0] - b.root.position.x;
         const dz = wp[1] - b.root.position.z;
@@ -1863,33 +2396,28 @@ function boot(renderer) {
         b.legL.rotation.x = sw; b.legR.rotation.x = -sw;
         b.armL.rotation.x = -sw * 0.7; b.armR.rotation.x = sw * 0.7;
       } else if (beh === "coding") {
-        // Jade actively coding at dual monitors
         b.root.position.set(b.m.x, 0, b.m.z);
         b.body.rotation.y = Math.PI;
         b.armL.rotation.x = -0.95 + Math.sin(t * 14) * 0.08;
         b.armR.rotation.x = -0.95 + Math.cos(t * 15) * 0.08;
         b.headGrp.rotation.y = Math.sin(t * 1.3) * 0.24;
       } else if (beh === "rehearse") {
-        // Margot & Salomé grooving at the music corner
         b.root.position.set(b.m.x + Math.sin(t * 0.7 + ph) * 0.14, Math.abs(Math.sin(t * 3.8 + ph)) * 0.04, b.m.z);
         b.body.rotation.y = b.m.id === "margot" ? -0.9 : -1.5;
         b.headGrp.rotation.x = Math.sin(t * 4.2 + ph) * 0.14;
         b.armL.rotation.x = -0.5 + Math.sin(t * 5 + ph) * 0.18;
         b.armR.rotation.x = -0.55 + Math.cos(t * 5 + ph) * 0.22;
       } else if (beh === "atelier") {
-        // Mélodie animating the kids atelier
         const a = t * 0.45 + ph;
         b.root.position.set(b.m.x + Math.cos(a) * 0.32, Math.abs(Math.sin(t * 3.2)) * 0.04, b.m.z + Math.sin(a) * 0.25);
         b.body.rotation.y = Math.atan2(-Math.sin(a), Math.cos(a));
         b.armL.rotation.z = -0.35 + Math.sin(t * 3) * 0.2;
         b.armR.rotation.z = 0.35 - Math.sin(t * 3) * 0.2;
       } else if (beh === "stargaze") {
-        // Maïa gazing toward the Pleiades window
         b.root.position.set(b.m.x + Math.sin(t * 0.25) * 0.2, 0, b.m.z);
         b.body.rotation.y = -2.4 + Math.sin(t * 0.4) * 0.2;
         b.headGrp.rotation.x = -0.15;
       } else {
-        // Gentle stroll / lounge conversation
         const r = beh === "lounge" ? 0.22 : 0.34;
         const a = t * 0.2 + ph;
         b.root.position.x = b.m.x + Math.cos(a) * r;
@@ -1911,7 +2439,11 @@ function boot(renderer) {
 
     updateChatter(t);
 
-    // 5. Camera controller
+    // 5. Camera controller (smooth follow that preserves free orbit/zoom)
+    const dpx = player.x - lastPx;
+    const dpz = player.z - lastPz;
+    lastPx = player.x; lastPz = player.z;
+
     if (camMode === "pov" && povBot) {
       const p = povBot.root.position;
       const yaw = povBot.body.rotation.y + Math.sin(t * 0.35) * 0.28;
@@ -1930,10 +2462,17 @@ function boot(renderer) {
       controls.update();
     } else {
       if (camMode === "follow") {
-        const desiredTarget = new THREE.Vector3(player.x, 1.15, player.z);
-        const delta = new THREE.Vector3().subVectors(desiredTarget, controls.target).multiplyScalar(Math.min(1, dt * 5));
-        controls.target.add(delta);
-        camera.position.add(delta);
+        // Apply player's translation directly so user can still freely orbit & zoom around the avatar
+        controls.target.x += dpx;
+        controls.target.z += dpz;
+        camera.position.x += dpx;
+        camera.position.z += dpz;
+        const gDx = (player.x - controls.target.x) * Math.min(1, dt * 3.5);
+        const gDz = (player.z - controls.target.z) * Math.min(1, dt * 3.5);
+        controls.target.x += gDx;
+        controls.target.z += gDz;
+        camera.position.x += gDx;
+        camera.position.z += gDz;
       }
       if (fly) {
         fly.k = Math.min(1, fly.k + dt * 1.6);
@@ -1942,6 +2481,10 @@ function boot(renderer) {
         controls.target.lerpVectors(fly.t0, fly.t1, e);
         if (fly.k >= 1) fly = null;
       }
+      // Keep orbit target comfortably inside the chalet when zoomed
+      controls.target.x = Math.max(-9.2, Math.min(9.2, controls.target.x));
+      controls.target.y = Math.max(0.3, Math.min(2.8, controls.target.y));
+      controls.target.z = Math.max(-7.2, Math.min(7.2, controls.target.z));
       controls.update();
     }
 
@@ -1951,14 +2494,16 @@ function boot(renderer) {
       firstFrame = false;
       loader.style.opacity = "0";
       setTimeout(() => { loader.style.display = "none"; }, 480);
-      window.__openSpaceV2 = {
+      window.__openSpaceV3 = {
         ready: true,
         bots: bots.length,
         setLightMode,
         setRain,
         setCamMode,
+        recenterView,
         selectBot,
         handleInteractive,
+        openMissionsFor,
         sitOnSofa,
         standUp
       };

@@ -1,16 +1,14 @@
-# Open Space 3D · L'Équipe (v2)
+# Open Space 3D · Chalet de l'Équipe (v3)
 
-Scène 3D interactive en **Three.js** (WebGL) façon Sims avec les 14 coéquipiers et leurs portraits.
+Scène 3D interactive en **Three.js** (WebGL) dans un chalet tout en bois avec cheminée animée, 14 coéquipiers et tableau de missions.
 
-## Nouveautés v2
+## Nouveautés v3
 
-- **Vrais portraits des 14 membres** : médaillon circulaire flottant au-dessus de chaque personnage, portrait dans la fiche et la liste, et modélisation 3D fidèle (coiffures, lunettes, accessoires, halo & ailes de Lucifer).
-- **Avatar jouable « Toi »** : personnage décontracté avec losange Sims émeraude, joystick tactile (bas-gauche) + clavier ZQSD/WASD/Flèches, collisions propres, possibilité de s'asseoir sur le canapé et bulles d'accueil automatiques à l'approche.
-- **Équipe vivante** : ronde de sécurité de Lucifer, Jade au code sur son double écran, répétition de Salomé & Margot au coin ampli (notes flottantes), Mélodie à l'atelier créatif, et bulles de dialogue spontanées.
-- **5 objets interactifs** : Guitare (accord 432 Hz en Web Audio + ondes dorées), Machine à café (volutes de vapeur), Écran mural Sonar 85 (3 tableaux de bord animés), Baie vitrée (zoom Amas des Pléiades) et Canapé.
-- **Météo & lumière dynamique** : Matin / Coucher de soleil / Nuit étoilée, option Pluie douce sur la baie vitrée et allumage automatique des lampes et appliques.
-- **Ambiance sonore 432 Hz** (coupée par défaut) : 100 % Web Audio API, boucle guitare/lo-fi accordée à La4 = 432 Hz + pluie douce.
-- **Caméras cinéma** : Libre (Orbite), Suivre mon avatar, Visite guidée en boucle et Vue « Dans les yeux de… » (1re personne).
+- **Décor Chalet tout en bois** : murs en madriers bois chaud (texture procédurale avec veines, nœuds et joints), poutres apparentes, parquet chaleureux, encadrement bois massif autour de la baie vitrée des Pléiades et mobilier bois/cuir.
+- **Cheminée en pierre interactive** : foyer ouvert au cœur du salon, bûches, flammes 3D animées multi-couches, braises & étincelles, éclairage chaud vacillant — un clic/tap attise le feu et lance un crépitement.
+- **Déplacement fluide en zoom (iPhone & PC)** : joystick tactile et clavier ZQSD/WASD/Flèches alignés sur la direction réelle de la caméra, `OrbitControls` assouplis, suivi libre de l'avatar et bouton rapide **🎯 Recentrer**.
+- **Audio 432 Hz + Cheminée corrigé pour Safari iOS** : déverrouillage synchrone Web Audio + `<audio>` silencieux WAV, accord de confirmation 432 Hz immédiat, volume renforcé et crépitement doux de cheminée.
+- **Tableau de missions** : tableau en bois cliquable dans le chalet + panneau `📋 Missions` sauvegardé en `localStorage` avec copie en 1 tap (`@Membre — …`) et bouton **Confier une mission** dans chaque fiche.
 
 ## Technique
 
