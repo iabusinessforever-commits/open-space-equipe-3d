@@ -335,7 +335,7 @@ const ZONES = [
   { id:"pilotage", label:"Pilotage", target:[-1.4, 1.0, -2.2], pos:[3.2, 6.0, 5.4] },
   { id:"sonar85", label:"Sonar 85", target:[4.6, 1.1, -2.8], pos:[8.4, 5.5, 3.4] },
   { id:"musique", label:"Musique", target:[-5.1, 1.0, 2.6], pos:[-0.5, 5.4, 8.4] },
-  { id:"salon", label:"Cheminée & Salon", target:[2.4, 1.0, 2.4], pos:[7.8, 5.4, 8.8] },
+  { id:"salon", label:"Cheminée & Salon", target:[-3.6, 1.2, 4.9], pos:[4.8, 6.4, 11.8] },
   { id:"enfants", label:"Atelier", target:[-6.4, 0.9, -2.7], pos:[-2.2, 5.2, 2.4] }
 ];
 
@@ -737,7 +737,9 @@ function boot(renderer) {
 
   // Solid timber baseboards
   box(19, 0.16, 0.08, beamMat, 0, 0.08, BW + 0.16, false);
-  box(0.08, 0.16, 15, beamMat, -9.34, 0.08, 0, false);
+  // Interrupt the baseboard where the stone fireplace meets the wooden wall
+  box(0.08, 0.16, 11.225, beamMat, -9.34, 0.08, -1.8875, false);
+  box(0.08, 0.16, 1.425, beamMat, -9.34, 0.08, 6.7875, false);
 
   // Exposed chalet ceiling crown beams & vertical timber posts (never blocking camera!)
   box(19.3, 0.22, 0.28, beamMat, 0, 3.58, BW + 0.18, true);
@@ -1026,23 +1028,23 @@ function boot(renderer) {
   fpSlab.position.set(0, 0.08, 0.1); fpSlab.castShadow = true; fpSlab.receiveShadow = true; fireplaceGrp.add(fpSlab);
   // Left & right stone piers flanking the open firebox
   [-0.78, 0.78].forEach((x) => {
-    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.26, 0.92), stoneMat);
-    pier.position.set(x, 0.79, 0); pier.castShadow = true; pier.receiveShadow = true; fireplaceGrp.add(pier);
+    const pier = new THREE.Mesh(new THREE.BoxGeometry(0.54, 1.26, 1.0), stoneMat);
+    pier.position.set(x, 0.79, -0.04); pier.castShadow = true; pier.receiveShadow = true; fireplaceGrp.add(pier);
   });
   // Back wall of firebox
-  const fpBack = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.26, 0.24), fireboxMat);
-  fpBack.position.set(0, 0.79, -0.34); fpBack.castShadow = true; fireplaceGrp.add(fpBack);
+  const fpBack = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.26, 0.32), fireboxMat);
+  fpBack.position.set(0, 0.79, -0.38); fpBack.castShadow = true; fireplaceGrp.add(fpBack);
   // Top stone lintel & tapered chimney breast rising toward ceiling
-  const fpLintel = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.34, 0.94), stoneMat);
-  fpLintel.position.set(0, 1.38, 0); fpLintel.castShadow = true; fireplaceGrp.add(fpLintel);
-  const fpFlue1 = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.95, 0.78), stoneMat);
-  fpFlue1.position.set(0, 2.02, -0.05); fpFlue1.castShadow = true; fireplaceGrp.add(fpFlue1);
-  const fpFlue2 = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.05, 0.64), stoneMat);
-  fpFlue2.position.set(0, 2.98, -0.08); fpFlue2.castShadow = true; fireplaceGrp.add(fpFlue2);
+  const fpLintel = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.34, 1.01), stoneMat);
+  fpLintel.position.set(0, 1.38, -0.035); fpLintel.castShadow = true; fireplaceGrp.add(fpLintel);
+  const fpFlue1 = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.95, 0.88), stoneMat);
+  fpFlue1.position.set(0, 2.02, -0.10); fpFlue1.castShadow = true; fireplaceGrp.add(fpFlue1);
+  const fpFlue2 = new THREE.Mesh(new THREE.BoxGeometry(1.32, 1.015, 0.78), stoneMat);
+  fpFlue2.position.set(0, 2.9625, -0.15); fpFlue2.castShadow = true; fireplaceGrp.add(fpFlue2);
 
   // Solid oak timber mantlepiece
-  const mantle = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.14, 1.04), beamMat);
-  mantle.position.set(0, 1.56, 0.04); mantle.castShadow = true; mantle.receiveShadow = true; fireplaceGrp.add(mantle);
+  const mantle = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.14, 1.10), beamMat);
+  mantle.position.set(0, 1.56, 0.01); mantle.castShadow = true; mantle.receiveShadow = true; fireplaceGrp.add(mantle);
   // Cozy candles on mantle
   [-0.78, 0.78].forEach((x, idx) => {
     const cBody = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.18 + idx * 0.04, 12), std("#fef3c7", { roughness: 0.5 }));
@@ -1101,9 +1103,9 @@ function boot(renderer) {
   fireLight.position.set(0, 0.95, 0.85);
   fireplaceGrp.add(fireLight);
 
-  fireplaceGrp.position.set(2.4, 0, 0.32);
+  fireplaceGrp.position.set(-8.82, 0, 4.9); fireplaceGrp.rotation.y = Math.PI / 2;
   scene.add(fireplaceGrp);
-  addObstacle(2.4, 0.32, 1.22, 0.68);
+  addObstacle(-8.72, 4.9, 0.64, 1.21);
   let fireBoost = 0;
 
   // ---------- Warm Chalet Furniture ----------
@@ -1187,8 +1189,8 @@ function boot(renderer) {
   grille.position.set(0, 0.36, 0.255); amp.add(grille);
   const ampPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.14), std("#e5c76b", { metalness: 0.6, roughness: 0.3 }));
   ampPanel.position.set(0, 0.76, 0.255); amp.add(ampPanel);
-  amp.position.set(-7.6, 0, 3.6); amp.rotation.y = Math.PI / 2.6; scene.add(amp);
-  addObstacle(-7.6, 3.6, 0.7, 0.6);
+  amp.position.set(-7.6, 0, 2.95); amp.rotation.y = Math.PI / 2.6; scene.add(amp);
+  addObstacle(-7.6, 2.95, 0.7, 0.6);
 
   const guitar = new THREE.Group();
   const gBodyMat = std("#991b1b", { roughness: 0.28, metalness: 0.18 });
@@ -1241,16 +1243,16 @@ function boot(renderer) {
   const sBack = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.6, 0.25), sofaMat); sBack.position.set(0, 0.72, -0.36); sBack.castShadow = true; sofa.add(sBack);
   [-1.2, 1.2].forEach((x) => { const arm = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.3, 0.95), sofaMat); arm.position.set(x, 0.62, 0); arm.castShadow = true; sofa.add(arm); });
   ["#f59e0b", "#fef3c7", "#c2410c"].forEach((c, i) => { const cu = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.14), std(c, { roughness: 0.85 })); cu.position.set(-0.75 + i * 0.75, 0.66, -0.18); cu.rotation.x = -0.15; sofa.add(cu); });
-  sofa.position.set(2.4, 0, 5.4); sofa.rotation.y = Math.PI; scene.add(sofa);
-  addObstacle(2.4, 5.4, 1.4, 0.6);
+  sofa.position.set(2.4, 0, 5.4); sofa.rotation.y = -1.6153; scene.add(sofa);
+  addObstacle(2.4, 5.4, 0.532, 1.32);
 
   const coffee = new THREE.Group();
   const cTop = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.07, 28), std("#a96b38", { roughness: 0.48 }));
   cTop.position.y = 0.42; cTop.castShadow = true; coffee.add(cTop);
   const cLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.22, 0.4, 16), beamMat); cLeg.position.y = 0.2; coffee.add(cLeg);
   for (let i = 0; i < 3; i++) { const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.04, 0.07, 12), std("#fef3c7")); cup.position.set(-0.2 + i * 0.2, 0.49, (i % 2) * 0.15 - 0.05); coffee.add(cup); }
-  coffee.position.set(2.4, 0, 4.0); scene.add(coffee);
-  addObstacle(2.4, 4.0, 0.7, 0.7);
+  coffee.position.set(1.001, 0, 5.338); scene.add(coffee);
+  addObstacle(1.001, 5.338, 0.62, 0.62);
 
   const bar = new THREE.Group();
   const counter = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.0, 0.7), beamLightMat);
@@ -1289,7 +1291,7 @@ function boot(renderer) {
   }
 
   // Plants
-  plant(-8.6, -6.6, 1.3); plant(8.6, -6.6, 1.15); plant(8.7, 6.4, 1.4); plant(-8.7, 6.3, 1.1);
+  plant(-8.6, -6.6, 1.3); plant(8.6, -6.6, 1.15); plant(8.7, 6.4, 1.4); plant(-8.7, 7.0, 1.1);
   plant(-2.2, 6.4, 0.9); plant(0.4, -6.6, 0.9); plant(-4.0, -0.2, 0.8);
 
   // ---------- Kids Atelier (separated warm pine corner) ----------
@@ -1340,7 +1342,7 @@ function boot(renderer) {
     const glow = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), gMat);
     glow.position.set(x, 2.69, BW + 0.26); scene.add(glow);
   });
-  [-3.8, 0.4, 4.4].forEach((z) => {
+  [-3.8, 0.4, 3.05].forEach((z) => {
     const sconce = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.28, 8), std("#241b16"));
     sconce.position.set(-9.28, 2.2, z); scene.add(sconce);
     const gMat = new THREE.MeshStandardMaterial({ color: "#ffedd5", emissive: "#f59e0b", emissiveIntensity: 1.5 });
@@ -1402,7 +1404,7 @@ function boot(renderer) {
   registerInteractive(radarScreen, "radar", [4.5, -6.9]);
   registerInteractive(glass, "window", [-4.1, -6.9]);
   registerInteractive(sofa, "sofa", [2.4, 5.4]);
-  registerInteractive(fireplaceGrp, "fireplace", [2.4, 1.1]);
+  registerInteractive(fireplaceGrp, "fireplace", [-7.55, 4.9]);
   registerInteractive(missionBoardGrp, "missions", [7.9, -6.9]);
 
   // ---------- Avatar Portrait + Name Medallion Sprite ----------
@@ -1611,7 +1613,7 @@ function boot(renderer) {
   });
 
   // Lucifer patrol waypoints around the open space
-  const PATROL = [[-3.4, -3.1], [2.0, -3.0], [4.6, -0.2], [4.2, 4.4], [-1.8, 5.2], [-3.6, 0.8]];
+  const PATROL = [[-3.4, -3.1], [2.0, -3.0], [4.6, -0.2], [4.2, 4.4], [3.5, 3.55], [1.65, 3.55], [0.1, 3.9], [-0.45, 4.45], [-1.8, 5.2], [-3.6, 0.8]];
   let patrolIdx = 0;
 
   // ---------- Spontaneous Dialogue Bubbles (1-2 max at a time) ----------
@@ -1738,9 +1740,9 @@ function boot(renderer) {
 
   function sitOnSofa() {
     player.seated = true;
-    player.x = 2.4; player.z = 5.12; player.rot = Math.PI;
+    player.x = 2.12; player.z = 5.388; player.rot = -1.6153;
     player.root.position.set(player.x, -0.22, player.z);
-    player.body.rotation.y = Math.PI;
+    player.body.rotation.y = -1.6153;
     player.legL.rotation.x = -Math.PI / 2.2;
     player.legR.rotation.x = -Math.PI / 2.2;
     player.armL.rotation.x = -0.3; player.armR.rotation.x = -0.3;
@@ -1749,7 +1751,7 @@ function boot(renderer) {
   function standUp() {
     if (!player.seated) return;
     player.seated = false;
-    player.z = 4.65;
+    player.x = 1.0; player.z = 6.35;
     player.root.position.set(player.x, 0, player.z);
     player.legL.rotation.x = 0; player.legR.rotation.x = 0;
     player.armL.rotation.x = 0; player.armR.rotation.x = 0;
@@ -2098,7 +2100,7 @@ function boot(renderer) {
   // Contextual sit button
   const btnSit = document.getElementById("btnSit");
   function updateSitBtn() {
-    const nearSofa = Math.hypot(player.x - 2.4, player.z - 4.7) < 2.1;
+    const nearSofa = Math.hypot(player.x - 1.701, player.z - 5.369) < 2.1;
     btnSit.classList.toggle("show", (nearSofa || player.seated) && camMode !== "pov");
     btnSit.textContent = player.seated ? "🚶 Se lever" : "🛋️ S'asseoir";
   }
